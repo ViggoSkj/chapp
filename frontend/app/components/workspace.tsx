@@ -13,6 +13,7 @@ const navigationGroups = [
     { id: "listening", title: "Listening", icon: "sound" },
   ] },
   { label: "Explore", items: [
+    { id: "study", title: "Study workspace", icon: "characters" },
     { id: "vocabulary", title: "Vocabulary", icon: "book" },
     { id: "progress", title: "Progress", icon: "chart" },
   ] },

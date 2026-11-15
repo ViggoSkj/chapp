@@ -203,3 +203,19 @@ in-memory audio for replay. Playback stays explicit. Standalone audio can differ
 from a polyphonic character's phrase reading, which the panel labels separately.
 An unseen character still needs one initial generation; later definitions persist
 across sessions and restarts. No bulk paid dictionary warm-up is performed.
+
+
+## Study workspace (owner request 2026-11-15)
+
+Owner asked for a workspace page for training only: see characters, test their
+meanings together and load old sentences. /study ("Study workspace", Explore nav)
+provides a text-in-focus scratchpad, a character board (up to 24 pinned
+characters with cached general meaning, pinyin and sound), a self-test that hides
+meanings until each card is flipped (Knew it / Not yet, retry misses), and
+"Test meanings together", which streams an AI explanation of a combination and
+optionally checks the learner's guess. Saved sentences come from the learner's
+own reviewed attempts; their pinyin and English stay hidden until toggled.
+Nothing on the page is submitted or graded. The text and board are stored only
+in this browser, per learner. Character panels on every page offer "Pin to
+study board", and sentence reviews link to /study?attempt=… . The page is live
+data (no Demo badge). The backend learning-help page allowlist includes /study.

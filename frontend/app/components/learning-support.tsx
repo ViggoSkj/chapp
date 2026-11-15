@@ -7,6 +7,7 @@ import { useAccount } from "./account";
 import { useCachedAudio } from "./use-cached-audio";
 import { helpContext, learningApi, streamLearningReply, type LearningPage, type LearningReply } from "../lib/learning-api";
 import { loadCharacterAudio, loadCharacterDefinition, readCharacterDefinition } from "../lib/character-cache";
+import { onStudyChange, pinToStudy, readStudy } from "../lib/study-board";
 import styles from "./learning-support.module.css";
 
 type Support = { page: LearningPage; actions: string[]; publish: (page: LearningPage) => void;
@@ -120,6 +121,7 @@ function CharacterDetails({ character, page, actions, close, action }: {
         if (learner && await sound.play("/learning-help/sound", payload.current, 1, undefined,
           () => loadCharacterAudio(learner.chapp_user_id, character, payload.current))) action("Played character " + character);
       }}>{sound.loading ? "Loading audio…" : sound.playing ? "Stop audio" : "◖ Listen to character"}</button>
+      {learner && <PinToStudy owner={learner.chapp_user_id} character={character} onStudyPage={page.page === "/study"} action={action} />}
       <h3>In this phrase</h3>
       <div aria-live="polite">{error ? <><p role="alert">{error}</p><button className={styles.secondary} onClick={() => { setError(""); setDefinitionError(""); setRetry(value => value + 1); }}>Try again</button></>
         : <p lang={result?.reply.language ?? "en"}>{result?.reply.text ?? "Loading phrase context…"}</p>}</div>
@@ -129,6 +131,20 @@ function CharacterDetails({ character, page, actions, close, action }: {
       {sound.error && <p role="alert">{sound.error}</p>}<small>AI general definition · AI phrase context · audio uses the character’s standalone reading.</small>
     </>}
   </section>;
+}
+
+/** Collects a character for later free training on /study; stored only in this browser. */
+function PinToStudy({ owner, character, onStudyPage, action }: { owner: string; character: string; onStudyPage: boolean; action: (value: string) => void }) {
+  const [pinned, setPinned] = useState(() => readStudy(owner).board.includes(character));
+  const [full, setFull] = useState(false);
+  useEffect(() => onStudyChange(() => setPinned(readStudy(owner).board.includes(character))), [owner, character]);
+  if (pinned) return <p className={styles.pinned}>✓ On your study board{!onStudyPage && <> · <Link href="/study">Open study workspace</Link></>}</p>;
+  return <>
+    <button type="button" className={styles.secondary} onClick={() => {
+      if (pinToStudy(owner, character)) { setPinned(true); action("Pinned character " + character + " to study board"); } else setFull(true);
+    }}>＋ Pin to study board</button>
+    {full && <p role="alert">Your study board is full. Remove a card in the study workspace first.</p>}
+  </>;
 }
 
 function LearningChat({ page, actions, open, setOpen }: { page: LearningPage; actions: string[]; open: boolean; setOpen: (value: boolean) => void }) {
@@ -166,7 +182,7 @@ function LearningChat({ page, actions, open, setOpen }: { page: LearningPage; ac
       if (!request.signal.aborted) { setPartial(""); setBusy(false); }
     }
   }
-  if (!["/", "/sentences", "/listening", "/practice", "/reviews", "/vocabulary", "/progress"].includes(page.page)) return null;
+  if (!["/", "/sentences", "/listening", "/practice", "/reviews", "/vocabulary", "/progress", "/study"].includes(page.page)) return null;
   return <aside className={styles.chatDock} aria-label="Learning companion">
     {open && <section className={styles.chatPanel} id="learning-chat" onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>
       <header className={styles.chatHeading}><div><strong>Your learning companion</strong><span>{page.revealed ? "Exploring the revealed answer" : "Hints while you practice"}</span></div>

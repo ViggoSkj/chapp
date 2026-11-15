@@ -217,3 +217,13 @@ Unsupported decoding falls back to original media with zero timing offset.
 tests/audio-warmup.test.mjs verifies PCM/header/sample preservation and fallback;
 tests/audio-warmup.browser.cjs verifies real browser decoding, lead-in/highlight
 timing, replay, cancellation during decoding, and character-panel playback.
+
+
+## Study workspace
+
+/study is a free-training page: load text or a saved sentence, pin characters
+to a board, self-test their meanings and ask the AI companion what characters
+mean together. It reads /attempts and /attempts/{id} and uses the existing
+/learning-help endpoints with page "/study"; it never submits attempts. Board and
+text are per-learner browser storage (`chapp-study-workspace-v1:<learner>`).
+Requires the backend build that allows the "/study" learning-help page.
