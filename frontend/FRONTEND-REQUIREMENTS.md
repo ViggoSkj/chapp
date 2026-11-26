@@ -223,3 +223,26 @@ data (no Demo badge). The backend learning-help page allowlist includes /study.
 ## Pinyin visibility
 
 Start pronunciation text hidden, including after revealing an answer or opening a character. Provide an explicit pinyin toggle wherever a reading is available.
+
+## Guided Daily Q&A (2026-11-06)
+
+Creating a daily plan opens its first exercise automatically. Show one exercise
+at a time with its position and plan progress. Keep the saved review visible
+until the learner selects Next exercise or finishes the plan. Keep the practice
+queue and saved attempts available outside the guided session.
+
+## Exercise layout comparison (2026-11-06)
+
+Daily Q&A, Sentence practice and Listening share a live layout picker. Offer
+Classic, Compact, Focus, Split and Immersive. The choice stays in the current
+browser and changes only presentation. Keep the current prompt, draft,
+review and daily-plan position while switching. Stack Split on narrow screens.
+
+## Saved usage for optimization (2026-11-07)
+
+The owner requested usage information for optimizing the app. Signed-in pages
+record fixed page and action names, layout choices, coarse viewport size and
+Web Vitals through the existing Next.js hook. Reports at /usage require the
+existing Chapp administrator permission and support JSON export. Tab sessions
+use a random sessionStorage identifier. The measurement schema carries counts
+and performance values independently of learning content.
