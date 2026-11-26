@@ -2049,3 +2049,8 @@ footer { padding-bottom:90px; }
   .tool-card p { font-size:12px; }
   .tool-action { font-size:11px; }
 }
+
+.grammar-exercise { display: grid; gap: 1rem; margin-top: 1.5rem; max-width: 48rem; }
+.grammar-exercise .grammar-mandarin { font-size: 1.65rem; line-height: 1.6; }
+.grammar-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.grammar-exercise textarea { display: block; width: 100%; margin-top: .4rem; padding: .7rem; border: 1px solid currentColor; border-radius: .5rem; }

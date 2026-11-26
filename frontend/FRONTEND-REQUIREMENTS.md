@@ -219,3 +219,7 @@ Nothing on the page is submitted or graded. The text and board are stored only
 in this browser, per learner. Character panels on every page offer "Pin to
 study board", and sentence reviews link to /study?attempt=… . The page is live
 data (no Demo badge). The backend learning-help page allowlist includes /study.
+
+## Pinyin visibility
+
+Start pronunciation text hidden, including after revealing an answer or opening a character. Provide an explicit pinyin toggle wherever a reading is available.

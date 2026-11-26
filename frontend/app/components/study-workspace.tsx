@@ -1,5 +1,7 @@
 "use client";
 
+import { Pinyin } from "./pinyin";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../lib/api";
@@ -260,7 +262,7 @@ function BoardCard({ owner, character, hidden, mark, onMark, combined, onCombine
     </div>
     {concealed ? <button type="button" className={styles.flip} onClick={() => setFlipped(true)}><Icon name="eye" size={15} />Reveal meaning</button>
       : <div className={styles.tileBody} aria-live="polite">
-        {definition ? <><p className={styles.tilePinyin} lang="zh-Latn-pinyin">{definition.pronunciation?.text}</p><p className={styles.tileMeaning} title={meaning}>{meaning}</p></>
+        {definition ? <><Pinyin key={character} className={styles.tilePinyin} text={definition.pronunciation?.text} /><p className={styles.tileMeaning} title={meaning}>{meaning}</p></>
           : error ? <><p className={styles.tileError} role="alert">{error}</p><button type="button" className={styles.link} onClick={() => { setError(""); setRetry(value => value + 1); }}>Try again</button></>
           : <p className={styles.loading} role="status"><span className={styles.shimmer} />Looking up…</p>}
       </div>}
@@ -282,6 +284,7 @@ function BoardCard({ owner, character, hidden, mark, onMark, combined, onCombine
 function Combine({ page, combo, setCombo, board }: { page: LearningPage; combo: string; setCombo: (value: string) => void; board: string[] }) {
   const support = useLearningSupport();
   const [guess, setGuess] = useState("");
+  const [includePinyin, setIncludePinyin] = useState(false);
   const [results, setResults] = useState<Combination[]>([]);
   const [busy, setBusy] = useState(false);
   const [partial, setPartial] = useState("");
@@ -295,8 +298,8 @@ function Combine({ page, combo, setCombo, board }: { page: LearningPage; combo: 
     if (!ready) return;
     const text = parts.join(""), attempt = guess.trim(), id = next.current++;
     const message = attempt
-      ? `I am training on my own. The characters ${parts.join(" + ")} combine into "${text}". My guess for what "${text}" means: "${attempt}". First say clearly whether my guess is right, partly right or wrong. Then explain briefly what each character contributes, whether "${text}" is a real word or natural phrase, and give one short example with pinyin and English.`
-      : `I am training on my own. Explain what "${text}" means when ${parts.join(" + ")} are combined. Say whether it is a real word or natural phrase, briefly explain what each character contributes, and give one short example with pinyin and English.`;
+      ? `I am training on my own. The characters ${parts.join(" + ")} combine into "${text}". My guess for what "${text}" means: "${attempt}". First say clearly whether my guess is right, partly right or wrong. Then explain briefly what each character contributes, whether "${text}" is a real word or natural phrase, and give one short example in Chinese and English. ${includePinyin ? "Include pinyin." : "Omit pinyin throughout."}`
+      : `I am training on my own. Explain what "${text}" means when ${parts.join(" + ")} are combined. Say whether it is a real word or natural phrase, briefly explain what each character contributes, and give one short example in Chinese and English. ${includePinyin ? "Include pinyin." : "Omit pinyin throughout."}`;
     const request = new AbortController(); controller.current = request;
     setBusy(true); setPartial("");
     support.action(attempt ? `Tested the meaning of ${text}` : `Asked what ${text} means together`);
@@ -321,6 +324,7 @@ function Combine({ page, combo, setCombo, board }: { page: LearningPage; combo: 
       <span className={styles.equals} aria-hidden="true">=</span>
       <label className={styles.field}><span>Your guess <small>(optional)</small></span>
         <input value={guess} maxLength={200} placeholder="e.g. computer" onChange={event => setGuess(event.target.value)} /></label>
+      <label><input type="checkbox" checked={includePinyin} onChange={e => setIncludePinyin(e.target.checked)} /> Include pinyin in the explanation</label>
       <button type="submit" className="button primary" disabled={!ready}>{busy ? "Checking…" : guess.trim() ? "Check my guess" : "Explain together"}</button>
     </form>
     {parts.length === 1 && <p className={styles.hint}>Add at least one more character to combine.</p>}

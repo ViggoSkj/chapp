@@ -120,6 +120,7 @@ export function LanguagePractice({ kind }: { kind: PracticeKind }) {
   const [mode, setMode] = useState<"characters" | "sentences">("characters");
   const [sentence, setSentence] = useState(initialSentence);
   const [round, setRound] = useState(initialRound);
+  const [showReadings, setShowReadings] = useState(false);
   const [version, setVersion] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [heard, setHeard] = useState(false);
@@ -139,7 +140,7 @@ export function LanguagePractice({ kind }: { kind: PracticeKind }) {
     speech.stop();
     setSentence(generateSentence(level, sentence.chinese));
     setRound(generateCharacterRound(level, round.target.chinese));
-    setVersion(value => value + 1);
+    setVersion(value => value + 1); setShowReadings(false);
     setSelected(null);
     setHeard(false);
   }
@@ -169,8 +170,9 @@ export function LanguagePractice({ kind }: { kind: PracticeKind }) {
         {characterMode ? <>
           <h3 className={cx("exercise-prompt")}>Which character do you hear?</h3><p className={cx("exercise-description")}>Press Listen, then choose one of the four characters.</p>
           <div className={cx("listen-actions")}><button className={cx("button primary listen-button")}  disabled={!speech.voices.length} onClick={() => { speech.speak(round.target.chinese, () => setHeard(true)); }}><Icon name="sound" size={21} />{heard ? "Listen again" : "Listen"}</button>{speech.speaking && <button className={cx("button secondary")}  onClick={speech.stop}>Stop</button>}</div>
-          <div className={cx("character-options")}  role="group" aria-label="Character answers">{round.options.map(option => <button key={option.chinese} disabled={!!selected || !heard} className={cx(`character-option ${selected && option.chinese === round.target.chinese ? "correct" : ""} ${selected === option.chinese && selected !== round.target.chinese ? "incorrect" : ""}`)} onClick={() => answer(option.chinese)}><span lang="zh-CN">{option.chinese}</span>{selected && <small>{option.pinyin}</small>}{selected && option.chinese === round.target.chinese && <span className={cx("option-result")}>Correct answer</span>}{selected === option.chinese && selected !== round.target.chinese && <span className={cx("option-result")}>Your answer</span>}</button>)}</div>
-          <div className={cx("character-feedback")}  role="status">{selected ? <><strong>{selected === round.target.chinese ? "That’s right!" : "Keep listening — you’ll get there."}</strong><p><span lang="zh-CN"><ExploreText text={round.target.chinese} enabled={!!selected} /></span> · {round.target.pinyin} · {round.target.english}</p></> : <p>{heard ? "Choose the character that matches the sound." : "Listen first, then make your choice."}</p>}</div>
+          <div className={cx("character-options")}  role="group" aria-label="Character answers">{round.options.map(option => <button key={option.chinese} disabled={!!selected || !heard} className={cx(`character-option ${selected && option.chinese === round.target.chinese ? "correct" : ""} ${selected === option.chinese && selected !== round.target.chinese ? "incorrect" : ""}`)} onClick={() => answer(option.chinese)}><span lang="zh-CN">{option.chinese}</span>{selected && showReadings && <small>{option.pinyin}</small>}{selected && option.chinese === round.target.chinese && <span className={cx("option-result")}>Correct answer</span>}{selected === option.chinese && selected !== round.target.chinese && <span className={cx("option-result")}>Your answer</span>}</button>)}</div>
+          {selected && <button type="button" aria-expanded={showReadings} onClick={() => setShowReadings(!showReadings)}>{showReadings ? "Hide pinyin" : "Show pinyin"}</button>}
+          <div className={cx("character-feedback")}  role="status">{selected ? <><strong>{selected === round.target.chinese ? "That’s right!" : "Keep listening — you’ll get there."}</strong><p><span lang="zh-CN"><ExploreText text={round.target.chinese} enabled={!!selected} /></span> · {showReadings && <>{round.target.pinyin} · </>}{round.target.english}</p></> : <p>{heard ? "Choose the character that matches the sound." : "Listen first, then make your choice."}</p>}</div>
           <div className={cx("exercise-bottom")}><span>{score.correct} correct / {score.attempted} answered this visit</span><button className={cx("button secondary")}  onClick={() => newExercise()}>Next character <Icon name="arrow" size={16} /></button></div>
         </> : <>
           <h3 className={cx("exercise-prompt")}>{kind === "sentences" ? "What does this sentence mean?" : "How much can you understand?"}</h3>

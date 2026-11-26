@@ -1,5 +1,7 @@
 "use client";
 
+import { Pinyin } from "./pinyin";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -113,8 +115,7 @@ function CharacterDetails({ character, page, actions, close, action }: {
     <div className={styles.cardHeading}><div><span className={styles.eyebrow}>EXPLORE A CHARACTER</span><h2 lang="zh-Hans"><span className={sound.spokenText === character && sound.activeCharacterIndex === 0 ? styles.speaking : undefined} data-speaking={sound.spokenText === character && sound.activeCharacterIndex === 0 ? "true" : undefined}>{character}</span></h2></div>
       <button ref={closeButton} type="button" className={styles.close} onClick={close} aria-label="Close character details">×</button></div>
     {state !== "signed-in" ? <p><Link href="/login">Sign in</Link> to see meanings and hear this character.</p> : <>
-      {(definition?.pronunciation ?? result?.pronunciation) && <p className={styles.pinyin}
-        lang={(definition?.pronunciation ?? result?.pronunciation)!.language}>{(definition?.pronunciation ?? result?.pronunciation)!.text}</p>}
+      {(definition?.pronunciation ?? result?.pronunciation) && <Pinyin key={character} className={styles.pinyin} text={(definition?.pronunciation ?? result?.pronunciation)?.text} />}
       <div aria-live="polite"><p>{definition?.reply.text ?? (definitionError || "Loading general meaning and pronunciation…")}</p></div>
       <button type="button" className={styles.secondary} disabled={sound.loading} onClick={async () => {
         if (sound.playing) { sound.stop(); return; }
@@ -127,7 +128,7 @@ function CharacterDetails({ character, page, actions, close, action }: {
         : <p lang={result?.reply.language ?? "en"}>{result?.reply.text ?? "Loading phrase context…"}</p>}</div>
       {definitionError && !error && <button className={styles.secondary} onClick={() => { setDefinitionError(""); setRetry(value => value + 1); }}>Retry general meaning</button>}
       {result?.pronunciation && definition?.pronunciation && result.pronunciation.text !== definition.pronunciation.text &&
-        <p>Reading in this phrase: <span lang={result.pronunciation.language}>{result.pronunciation.text}</span></p>}
+        <p>Reading in this phrase: <Pinyin text={result.pronunciation.text} /></p>}
       {sound.error && <p role="alert">{sound.error}</p>}<small>AI general definition · AI phrase context · audio uses the character’s standalone reading.</small>
     </>}
   </section>;

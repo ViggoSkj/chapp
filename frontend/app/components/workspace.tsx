@@ -9,6 +9,8 @@ import { sections } from "../lib/demo";
 const navigationGroups = [
   { label: "Practice", items: [
     { id: "practice", title: "Daily Q&A", icon: "spark" },
+    { id: "games", title: "Random learning", icon: "spark" },
+    { id: "grammar", title: "Grammar practice", icon: "book" },
     { id: "sentences", title: "Mandarin → English translation", icon: "book" },
     { id: "listening", title: "Listening", icon: "sound" },
   ] },
