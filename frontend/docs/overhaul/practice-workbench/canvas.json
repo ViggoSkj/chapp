@@ -1,0 +1,159 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T21:46:51Z"
+ },
+ "title": "Mando — Playground practice modes",
+ "launch": {
+  "view": "canvas",
+  "page": "daily"
+ },
+ "pages": [
+  {
+   "id": "daily",
+   "name": "Daily Q&A"
+  },
+  {
+   "id": "translate",
+   "name": "Translate"
+  },
+  {
+   "id": "listen",
+   "name": "Listening"
+  },
+  {
+   "id": "grammar",
+   "name": "Grammar"
+  },
+  {
+   "id": "games",
+   "name": "Random learning (games)"
+  },
+  {
+   "id": "study",
+   "name": "Study workspace"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Daily Q&A — Workbench + XP",
+   "page": "daily",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "translate-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Translate — Workbench + XP",
+   "page": "translate",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "listen-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Listening — Workbench + XP",
+   "page": "listen",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "grammar-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Grammar — Workbench + XP",
+   "page": "grammar",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "games-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Random learning (games) — Workbench + XP",
+   "page": "games",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "study-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1240,
+   "title": "Study workspace — Workbench + XP",
+   "page": "study",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "translate-d.dc.html",
+  "listen-d.dc.html",
+  "grammar-d.dc.html",
+  "games-d.dc.html",
+  "study-d.dc.html"
+ ],
+ "notes": {
+  "daily-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Daily Q&A — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "daily"
+  },
+  "translate-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Translate — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "translate"
+  },
+  "listen-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Listening — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "listen"
+  },
+  "grammar-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Grammar — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "grammar"
+  },
+  "games-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Random learning (games) — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "games"
+  },
+  "study-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Study workspace — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "study"
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Q&amp;A — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a class="on" href="#">Daily Q&amp;A</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a>
+<span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Vocabulary</a><a href="#">Progress</a><a href="#">Roadmap</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="{{ xpNow }} of 500 XP"><i style="{{ xpW }}"></i></div>
+<span class="small"><b>{{ xpNow }}</b> / 500 XP · level 8 in {{ toGo }}</span>
+<span class="small muted">Today: {{ today }} / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Daily Q&amp;A</span><h1 class="title" style="font-size: 38px">Fix what tripped you up.</h1></div><div class="row"><span class="badge b-info">Plan · 4 of 10</span><button class="btn sm" type="button">End session</button></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+<section class="card" style="padding: 28px; gap: 18px">
+<div class="row between"><div class="row"><span class="badge b-info">Mandarin → English</span><span class="badge b-warn">Revisit · scored 60</span></div><span class="small muted">First tried 24 Nov</span></div>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}">
+<div class="read {{ fontCls }}" lang="zh-Hans">
+<sc-for list="{{ chars }}" as="c" hint-placeholder-count="14"><span class="word blank {{ c.f }}"><span>·</span><b>{{ c.h }}</b></span></sc-for>
+</div>
+<label class="field">Your English translation<textarea placeholder="Type what the sentence means…"></textarea></label>
+<div class="actionbar"><button class="btn ghost" type="button">Don’t know</button><div class="row"><button class="btn sm" type="button">New sentence instead</button><button class="btn blue" type="button" onClick="{{ reveal }}">Check answer</button></div></div>
+</sc-if>
+<sc-if value="{{ after }}" hint-placeholder-val="{{ false }}">
+<div class="read {{ fontCls }}" lang="zh-Hans">
+<sc-for list="{{ chars }}" as="c" hint-placeholder-count="14"><button class="{{ c.cls }}" type="button" onClick="{{ c.pick }}" aria-label="{{ c.label }}"><span>{{ c.py }}</span><b>{{ c.h }}</b></button></sc-for>
+</div>
+<div class="row" style="flex-wrap: nowrap; gap: 16px"><span class="score" style="width: 64px; height: 64px; font-size: 22px">60</span><p><b style="color: #1B1F3B">Close.</b> “在学校听音乐” is the activity — listening to music at school — not “school music”.</p></div>
+<div class="cmp">
+<div style="background: #FFE3A1"><span class="lbl">You wrote</span><span style="font-weight: 600">They feel school music is interesting.</span></div>
+<div style="background: #C9F3E7"><span class="lbl">Reference</span><span style="font-weight: 600">They think listening to music at school is interesting.</span></div>
+</div>
+<div class="xpgain"><span class="float" aria-hidden="true">+{{ gain }}</span><span class="xp">+{{ gain }} XP</span><span class="grow" style="font-weight: 600">{{ gainWhy }}</span></div>
+<sc-if value="{{ showWhy }}" hint-placeholder-val="{{ false }}">
+<section class="why">
+<div class="row between"><b>Why didn’t you know it? <span class="muted" style="font-weight: 500">(optional)</span></b><span class="small muted">Helps decide what comes back next</span></div>
+<div class="row" style="gap: 8px">
+<sc-for list="{{ whyChips }}" as="w" hint-placeholder-count="5"><button class="{{ w.cls }}" type="button" onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-for>
+</div>
+<input class="whyin" placeholder="In your own words… e.g. I mixed up 觉得 and 感觉" aria-label="Why you didn’t know it, in your own words">
+</section>
+</sc-if>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Try again</button><button class="btn yel" type="button">Next question →</button></div>
+</sc-if>
+</section>
+</div>
+<aside class="rail">
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Characters</h2><sc-if value="{{ before }}" hint-placeholder-val="{{ true }}"><span class="badge b-new">Locked until you answer</span></sc-if></div>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}"><p class="small">Answer first — then tap any character to see its meaning and hear it.</p></sc-if>
+<sc-if value="{{ showPrompt }}" hint-placeholder-val="{{ false }}"><p class="small">Tap a character in the sentence.</p></sc-if>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div class="row" style="flex-wrap: nowrap"><span class="sticker" style="width: 72px; height: 72px; font-size: 42px; background: #FFC531" lang="zh-Hans">{{ cur.h }}</span><div class="stack" style="gap: 2px"><span class="py" style="font-size: 18px">{{ cur.py }}</span><b>{{ cur.m }}</b></div></div>
+<button class="btn sm" type="button" style="align-self: flex-start">Hear it</button>
+</sc-if>
+</section>
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Revisit queue</h2><span class="badge b-bad">7</span></div>
+<ul class="list">
+<li style="background: #DCE3FF"><span class="grow hz">他们觉得在学校听音乐…</span><span class="badge b-warn">60</span></li>
+<li><span class="grow hz">我把书放在桌子上了。</span><span class="badge b-bad">40</span></li>
+<li><span class="grow hz">明天我们一起去公园…</span><span class="badge b-warn">55</span></li>
+</ul>
+<div class="row between small"><span>1–3 of 7</span><button class="btn sm" type="button">More</button></div>
+</section>
+<section class="ctx">
+<b>Companion can see</b>
+<span class="small">Daily Q&amp;A · this sentence · {{ ctx }}</span>
+<label class="field" style="font-size: 13px">Ask a question<input placeholder="Why is it 觉得 and not 感觉?"></label>
+<button class="btn sm" type="button" style="align-self: flex-end; background: #FF5C8A">Ask</button>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (this._fi == null) this._fi = Math.floor(Math.random() * 7);
+    const C = [['他','tā','he, him'],['们','men','plural marker for people'],['觉','jué','to feel, sense'],['得','de','觉得 juéde = to think, feel'],['在','zài','at, in'],['学','xué','to study'],['校','xiào','school (学校 xuéxiào)'],['听','tīng','to listen'],['音','yīn','sound'],['乐','yuè','music (音乐 yīnyuè)'],['很','hěn','very'],['有','yǒu','to have'],['意','yì','meaning, idea'],['思','si','thought (有意思 = interesting)']];
+    const s = this.state || {};
+    const done = !!s.done, sel = s.sel == null ? -1 : s.sel;
+    return {
+      fontCls: 'p' + this._fi,
+      gain: String(60), gainWhy: '1 XP per score point. Fix it next time for a bonus.',
+      xpNow: String(340 + (done ? 60 : 0)), xpW: 'width: ' + Math.round((340 + (done ? 60 : 0)) / 5) + '%', toGo: String(160 - (done ? 60 : 0)), today: String(70 + (done ? 60 : 0)),
+      showWhy: done,
+      whyChips: ['New word', 'Forgot a character', 'Word order / grammar', 'Mixed up similar words', 'Rushed or guessed'].map((t, i) => { const why = s.why || [], on = why.indexOf(i) >= 0; return { t: t, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ why: on ? why.filter(j => j !== i) : why.concat([i]) }) }; }),
+      before: !done, after: done,
+      reveal: () => this.setState({ done: true, sel: -1 }),
+      reset: () => { this._fi = Math.floor(Math.random() * 7); this.setState({ why: [], done: false, sel: -1 }); },
+      chars: C.map((c, i) => ({ h: c[0], py: c[1], label: c[0] + ', show meaning', cls: 'word f' + (i % 7) + (i === sel ? ' sel' : ''), f: 'f' + (i % 7), pick: () => this.setState({ sel: i }) })),
+      hasSel: done && sel >= 0,
+      showPrompt: done && sel < 0,
+      cur: sel >= 0 ? { h: C[sel][0], py: C[sel][1], m: C[sel][2] } : { h: '', py: '', m: '' },
+      ctx: done ? 'your answer, score 60 and feedback' : 'answer still hidden'
+    };
+  }
+}
+</script>
+</body>
+</html>

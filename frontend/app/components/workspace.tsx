@@ -19,6 +19,7 @@ const navigationGroups = [
     { id: "study", title: "Study workspace", icon: "characters" },
     { id: "vocabulary", title: "Vocabulary", icon: "book" },
     { id: "progress", title: "Progress", icon: "chart" },
+    { id: "roadmap", title: "Learning roadmap", icon: "book" },
   ] },
   { label: "Manage", items: [
     { id: "connections", title: "Connections", icon: "plug" },

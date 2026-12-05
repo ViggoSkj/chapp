@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listening — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Daily Q&amp;A</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a class="on" href="#">Listening</a>
+<span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Vocabulary</a><a href="#">Progress</a><a href="#">Roadmap</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="{{ xpNow }} of 500 XP"><i style="{{ xpW }}"></i></div>
+<span class="small"><b>{{ xpNow }}</b> / 500 XP · level 8 in {{ toGo }}</span>
+<span class="small muted">Today: {{ today }} / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Listening</span><h1 class="title" style="font-size: 38px">Ears first, eyes later.</h1></div><div class="seg" role="group" aria-label="Answer as"><button class="on" type="button">Meaning</button><button type="button">Dictation (汉字)</button></div></div>
+<div class="work">
+<section class="card" style="padding: 26px; gap: 18px">
+<div class="row" style="flex-wrap: nowrap; gap: 18px">
+<button class="play" type="button" aria-label="Play sentence" style="width: 76px; height: 76px"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#1B1F3B"></path></svg></button>
+<div class="stack grow" style="gap: 8px">
+<div class="bar or" role="img" aria-label="1.4 of 3.2 seconds"><i style="width: 44%"></i></div>
+<div class="row between small"><span>0:01.4</span><span>Played 2× · cached audio</span><span>0:03.2</span></div>
+</div>
+</div>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}">
+<div class="slot" style="justify-content: center"><span class="hint">Transcript, pinyin and meaning stay hidden until you answer.</span></div>
+<label class="field">What does it mean?<textarea placeholder="Type the meaning in English…">Tomorrow we go to the park…</textarea></label>
+<div class="actionbar"><button class="btn ghost" type="button">Don’t know</button><button class="btn blue" type="button" onClick="{{ reveal }}">Check</button></div>
+</sc-if>
+<sc-if value="{{ after }}" hint-placeholder-val="{{ false }}">
+<div class="read {{ fontCls }}" lang="zh-Hans">
+<sc-for list="{{ chars }}" as="c" hint-placeholder-count="14"><button class="{{ c.cls }}" type="button" onClick="{{ c.pick }}" aria-label="{{ c.label }}"><span>{{ c.py }}</span><b>{{ c.h }}</b></button></sc-for>
+</div>
+<p class="hint">Characters light up in time with the audio when you replay.</p>
+<div class="cmp">
+<div style="background: #FFE3A1"><span class="lbl">You · 55</span><span style="font-weight: 600">Tomorrow we go to the park…</span></div>
+<div style="background: #C9F3E7"><span class="lbl">Meaning</span><span style="font-weight: 600">Let’s go running in the park together tomorrow morning.</span></div>
+</div>
+<div class="xpgain"><span class="float" aria-hidden="true">+{{ gain }}</span><span class="xp">+{{ gain }} XP</span><span class="grow" style="font-weight: 600">{{ gainWhy }}</span></div>
+<sc-if value="{{ showWhy }}" hint-placeholder-val="{{ false }}">
+<section class="why">
+<div class="row between"><b>Why didn’t you know it? <span class="muted" style="font-weight: 500">(optional)</span></b><span class="small muted">Helps decide what comes back next</span></div>
+<div class="row" style="gap: 8px">
+<sc-for list="{{ whyChips }}" as="w" hint-placeholder-count="5"><button class="{{ w.cls }}" type="button" onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-for>
+</div>
+<input class="whyin" placeholder="In your own words… e.g. I didn’t hear 跑步" aria-label="Why you didn’t know it, in your own words">
+</section>
+</sc-if>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Listen again</button><button class="btn yel" type="button">Next clip →</button></div>
+</sc-if>
+</section>
+<aside class="rail">
+<section class="card" style="padding: 20px; gap: 14px">
+<h2 class="h3">Sound</h2>
+<div class="seg" role="group" aria-label="Speed"><button type="button">0.6×</button><button type="button">0.8×</button><button class="on" type="button">1×</button></div>
+<label class="row small" style="font-weight: 600"><input type="checkbox" checked=""> Replay automatically after checking</label>
+<label class="row small" style="font-weight: 600"><input type="checkbox" checked=""> Show pinyin after reveal</label>
+</section>
+<section class="card" style="padding: 20px; gap: 12px; background: #FFF7DB">
+<h2 class="h3">Character</h2>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}"><p class="small">Unlocks after you answer.</p></sc-if>
+<sc-if value="{{ showPrompt }}" hint-placeholder-val="{{ false }}"><p class="small">Tap a character in the transcript.</p></sc-if>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<div class="row" style="flex-wrap: nowrap"><span class="sticker" style="width: 72px; height: 72px; font-size: 42px" lang="zh-Hans">{{ cur.h }}</span><div class="stack" style="gap: 2px"><span class="py" style="font-size: 18px">{{ cur.py }}</span><b>{{ cur.m }}</b></div></div>
+<button class="btn sm" type="button" style="align-self: flex-start">Hear it</button>
+</sc-if>
+</section>
+<section class="ctx">
+<b>Companion can see</b>
+<span class="small">Listening · {{ ctx }}</span>
+<label class="field" style="font-size: 13px">Ask a question<input placeholder="Why does it end with 吧?"></label>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (this._fi == null) this._fi = Math.floor(Math.random() * 7);
+    const C = [['明','míng','bright (明天 míngtiān = tomorrow)'],['天','tiān','day'],['早','zǎo','early (早上 zǎoshang = morning)'],['上','shang','part of 早上, morning'],['我','wǒ','I, me'],['们','men','plural marker (我们 = we)'],['一','yì','one'],['起','qǐ','to rise (一起 yìqǐ = together)'],['去','qù','to go'],['公','gōng','public'],['园','yuán','garden (公园 gōngyuán = park)'],['跑','pǎo','to run'],['步','bù','step (跑步 pǎobù = to jog)'],['吧','ba','makes a suggestion: “let’s…”']];
+    const s = this.state || {};
+    const done = !!s.done, sel = s.sel == null ? -1 : s.sel;
+    return {
+      fontCls: 'p' + this._fi,
+      gain: String(55), gainWhy: '1 XP per score point.',
+      xpNow: String(340 + (done ? 55 : 0)), xpW: 'width: ' + Math.round((340 + (done ? 55 : 0)) / 5) + '%', toGo: String(160 - (done ? 55 : 0)), today: String(70 + (done ? 55 : 0)),
+      showWhy: done,
+      whyChips: ['Didn’t catch the sound', 'New word', 'Too fast', 'Knew the words, missed the meaning', 'Guessed'].map((t, i) => { const why = s.why || [], on = why.indexOf(i) >= 0; return { t: t, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ why: on ? why.filter(j => j !== i) : why.concat([i]) }) }; }),
+      before: !done, after: done,
+      reveal: () => this.setState({ done: true, sel: -1 }),
+      reset: () => { this._fi = Math.floor(Math.random() * 7); this.setState({ why: [], done: false, sel: -1 }); },
+      chars: C.map((c, i) => ({ h: c[0], py: c[1], label: c[0] + ', show meaning', cls: 'word f' + (i % 7) + (i === sel ? ' sel' : ''), f: 'f' + (i % 7), pick: () => this.setState({ sel: i }) })),
+      hasSel: done && sel >= 0,
+      showPrompt: done && sel < 0,
+      cur: sel >= 0 ? { h: C[sel][0], py: C[sel][1], m: C[sel][2] } : { h: '', py: '', m: '' },
+      ctx: done ? 'transcript, your answer and score' : 'audio played 2× · transcript hidden'
+    };
+  }
+}
+</script>
+</body>
+</html>
