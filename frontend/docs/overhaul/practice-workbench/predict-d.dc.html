@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predict and check — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a class="on" aria-current="page" href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Exercise 8 · Predict and check</span><h1 class="title" style="font-size: 38px">Guess, then listen.</h1></div><div class="row"></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 28px; gap: 18px">
+<div class="row between"><span class="badge b-info">{{ stepName }}</span><span class="small muted">The guess is a warm-up. Only the final answer is scored.</span></div>
+<div class="audio"><button class="play" type="button" aria-label="{{ playLbl }}"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff" stroke="#1B1F3B" stroke-width="2" stroke-linejoin="round"></path></svg></button><div class="wave" aria-hidden="true"><sc-for list="{{ wave }}" as="w" hint-placeholder-count="16"><i class="{{ w.c }}" style="{{ w.h }}"></i></sc-for></div><span class="small" style="font-weight: 700">{{ playLbl }}</span></div>
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<b>The message starts: a friend is at the train station and something went wrong. What do you think happens next?</b>
+<div class="grid g2" style="gap: 12px"><sc-for list="{{ preds }}" as="o" hint-placeholder-count="3"><button class="opt" type="button" onClick="{{ o.pick }}"><b>{{ o.k }}</b>{{ o.t }}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div class="toast" style="background: #F0F1F7"><b>Your guess:</b><span class="grow">{{ guess }}</span><span class="xpchip zero">warm-up · 0</span></div>
+<b>Now hear the ending. What actually happened?</b>
+<div class="grid g2" style="gap: 12px"><sc-for list="{{ finals }}" as="o" hint-placeholder-count="4"><button class="opt" type="button" onClick="{{ o.pick }}"><b>{{ o.k }}</b>{{ o.t }}</button></sc-for></div>
+<div class="actionbar"><button class="btn ghost" type="button">Don’t know</button><button class="btn sm" type="button">Replay the ending slower</button></div>
+</sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="{{ resCls }}"><b class="n">{{ resK }}</b><span class="grow">{{ resT }}</span></div>
+<div class="cmp" style="grid-template-columns: minmax(0, 1fr)"><div style="background: #fff"><span class="lbl">Transcript</span><span class="hz" lang="zh-Hans" style="font-size: 20px">我已经到火车站了，可是火车晚点了。<mark style="background: #FFC531; border-radius: 6px; padding: 0 3px">我们改成明天早上走吧</mark>，你不用来接我了。</span></div></div>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="xpgain"><span class="float" aria-hidden="true">+12</span><span class="xp">+12 XP</span><span class="grow" style="font-weight: 600">Listening · your guess didn’t matter, the ending did</span></div></sc-if>
+
+<sc-if value="{{ showWhy }}" hint-placeholder-val="{{ false }}">
+<section class="why">
+<div class="row between"><b>Why didn’t you know it? <span class="muted" style="font-weight: 500">(optional)</span></b><span class="small muted">Helps decide what comes back next</span></div>
+<div class="row" style="gap: 8px"><sc-for list="{{ whyChips }}" as="w" hint-placeholder-count="5"><button class="{{ w.cls }}" type="button" onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-for></div>
+<input class="whyin" placeholder="In your own words, or tap the part you missed" aria-label="Why you didn’t know it, in your own words">
+</section>
+</sc-if>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Try again</button><button class="btn yel" type="button">Next question →</button></div>
+</sc-if>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Characters</h2><sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}"><span class="badge b-new">Locked until you answer</span></sc-if></div>
+<p class="small">Answer first, then tap any character to see its pinyin and meaning and hear it.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Scoring</h2>
+<ul class="list"><li><span class="grow">Prediction</span><span class="xpchip zero">0</span></li><li><span class="grow">Final listening answer</span><span class="xpchip">12</span></li></ul>
+<p class="small muted">Guessing the start well isn’t rewarded; hearing the end is.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px"><h2 class="h3">Listening track</h2><p class="small">Level 4 · Starting. This is your weakest track, so Daily practice adds one of these most days.</p></section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Predict and check" sees="audio · {{ ctx }}" recent="Played the opening" looks="Past answers · Library" placeholder="What does 晚点 mean?" suggest="What does 晚点 mean? | Play it slower | Which sounds do I mishear?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const step = s.step || 0, g = s.g, f = s.f;
+    const P = ['The train is late', 'They lost their ticket', 'They went to the wrong station'];
+    const F = [['A', 'The train is late, so they’ll go tomorrow morning', 1], ['B', 'The train is late, so they’ll take a taxi', 0], ['C', 'They missed the train and will come next week', 0], ['D', 'The train left early', 0]];
+    const ok = f != null && F[f][2] === 1;
+    return {
+      stepName: ['Step 1 · hear the start, guess', 'Step 2 · hear the end, choose', 'Checked'][step],
+      playLbl: step === 0 ? 'Play the start · 6 s' : 'Play the ending · 7 s',
+      wave: Array.from({ length: 16 }, (_, i) => ({ h: 'height: ' + (25 + ((i * 37) % 60)) + '%', c: step === 0 ? (i < 7 ? 'p' : '') : (i >= 7 ? 'p' : '') })),
+      s0: step === 0, s1: step === 1, s2: step === 2,
+      preds: P.map((t, i) => ({ k: String.fromCharCode(65 + i), t: t, pick: () => this.setState({ step: 1, g: i }) })),
+      guess: g != null ? P[g] : '',
+      finals: F.map((o, i) => ({ k: o[0], t: o[1], pick: () => this.setState({ step: 2, f: i }) })),
+      ok: ok, resCls: ok ? 'strip ok' : 'strip bad', resK: f != null ? F[f][0] : '', resT: f != null ? F[f][1] : '',
+      reset: () => this.setState({ step: 0, g: null, f: null, why: [] }),
+      locked: step < 2, showWhy: step === 2 && !ok,
+      whyChips: ["Didn’t catch the sound","Too fast","New word","Rushed or guessed"].map((t, i) => { const why = s.why || [], on = why.indexOf(i) >= 0; return { t: t, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ why: on ? why.filter(j => j !== i) : why.concat([i]) }) }; }),
+      ctx: step === 2 ? 'your answer and the transcript' : 'answer still hidden'
+    };
+  }
+}
+</script>
+</body>
+</html>

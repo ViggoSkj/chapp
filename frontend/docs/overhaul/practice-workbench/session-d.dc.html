@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session summary — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a class="on" aria-current="page" href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="319 of 500 XP"><i style="width: 58%"></i></div>
+<span class="small"><b>319</b> / 500 XP · level 8 in 231</span>
+<span class="small muted">Today: 549 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Daily Q&amp;A · session finished · 10 of 10</span><h1 class="title" style="font-size: 38px">Nice work. Here’s what counted.</h1></div><div class="row"><button class="btn sm" type="button">Keep going</button><button class="btn sm yel" type="button">Done for today</button></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<div class="burst"><span class="xp">+479 XP</span><div class="stack grow" style="gap: 2px"><b style="font-size: 18px">Level 8 reached · daily goal done (549 / 150)</b><span style="font-weight: 600">2 fixes after a gap, 1 pattern kept, all three quests finished.</span></div><span class="sticker" style="background: #FFC531">8</span></div>
+<section class="card" style="padding: 22px; gap: 14px">
+<h2 class="h3">By track</h2>
+<div class="grid" style="grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<div class="mt band-hi"><div class="row between"><b>Reading</b><span class="pct">+146</span></div><span class="mbar"><i style="width: 100%"></i></span><span class="msub">4 rounds</span></div>
+<div class="mt band-mid"><div class="row between"><b>Listening</b><span class="pct">+30</span></div><span class="mbar"><i style="width: 21%"></i></span><span class="msub">1 round</span></div>
+<div class="mt band-mid"><div class="row between"><b>Writing</b><span class="pct">+30</span></div><span class="mbar"><i style="width: 21%"></i></span><span class="msub">2 rounds</span></div>
+<div class="mt band-hi"><div class="row between"><b>Grammar</b><span class="pct">+103</span></div><span class="mbar"><i style="width: 71%"></i></span><span class="msub">incl. +75 kept</span></div>
+<div class="mt band-mid"><div class="row between"><b>Revisit</b><span class="pct">+50</span></div><span class="mbar"><i style="width: 34%"></i></span><span class="msub">2 fixes × 25</span></div>
+</div>
+<p class="small muted">Rounds: +359. Quests on top: Fix two +40, Keep a pattern +40, Look back on one miss +15, all three +25 = +120. One answer pays once, even if it touched ten familiar words.</p>
+</section>
+<section class="card" style="padding: 22px; gap: 12px">
+<div class="row between"><h2 class="h3">Rounds</h2><span class="small muted">Tap a row for the full feedback</span></div>
+<ul class="list">
+<sc-for list="{{ rounds }}" as="r" hint-placeholder-count="10">
+<li><span class="score" style="width: 44px; height: 44px; font-size: 15px; background: {{ r.bg }}">{{ r.s }}</span><span class="stack grow" style="gap: 0"><b>{{ r.ex }}</b><span class="small muted">{{ r.why }}</span></span><span class="xpchip {{ r.z }}">{{ r.xp }}</span></li>
+</sc-for>
+</ul>
+</section>
+<section class="card" style="padding: 24px; gap: 16px">
+<div class="row between"><h2 class="h3">Look back on a miss <span class="muted" style="font-weight: 500">(optional)</span></h2><span class="badge b-bad">Round 7 · I don’t know</span></div>
+<p class="small">Type what happened, or tap the part you didn’t know. Tapping works even if you can’t type the character.</p>
+<div class="read p3" lang="zh-Hans">
+<sc-for list="{{ chars }}" as="c" hint-placeholder-count="7"><button class="{{ c.cls }}" type="button" onClick="{{ c.pick }}" aria-label="{{ c.label }}"><span>{{ c.py }}</span><b>{{ c.h }}</b></button></sc-for>
+</div>
+<p class="small muted">I’ll return the book tomorrow.</p>
+<input class="whyin" value="{{ note }}" aria-label="What happened, in your own words" placeholder="e.g. I understood everything except 还">
+<sc-if value="{{ ask }}" hint-placeholder-val="{{ false }}">
+<div class="stack" style="gap: 8px"><b class="small">Which 还 do you mean?</b><div class="row" style="gap: 8px">
+<button class="chipbtn" type="button" onClick="{{ pickHuan }}"><span class="hz">还</span> huán · return (in this sentence)</button>
+<button class="chipbtn" type="button" onClick="{{ pickHai }}"><span class="hz">还</span> hái · still, yet</button>
+<button class="chipbtn" type="button" onClick="{{ noteOnly }}">Just keep my note</button>
+</div></div>
+</sc-if>
+<sc-if value="{{ linked }}" hint-placeholder-val="{{ false }}">
+<div class="toast"><span class="badge b-info">Understood as</span><b class="grow">Practice {{ link }}</b><button class="btn sm" type="button" onClick="{{ change }}">Change</button><button class="btn sm ghost" type="button" onClick="{{ clear }}">Clear link, keep note</button></div>
+<span class="small muted">This moves 还 up in Review: you’ll get a fresh sentence where “return” matters. Your grade and XP for round 7 don’t change.</span>
+</sc-if>
+<div class="row" style="gap: 8px"><sc-for list="{{ whyChips }}" as="w" hint-placeholder-count="5"><button class="{{ w.cls }}" type="button" onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-for></div>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px; background: #FFF7DB">
+<div class="row between"><h2 class="h3">Level 8</h2><span class="badge b-ok">New</span></div>
+<div class="bar or" role="img" aria-label="319 of 550 XP"><i style="width: 58%"></i></div>
+<span class="small"><b>319</b> / 550 XP to level 9</span>
+<span class="small muted">Was level 7 · 340 / 500 when you started</span>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Quests</h2>
+<ul class="list">
+<li style="background: #C9F3E7"><span class="grow">Fix two</span><span class="xpchip">+40</span></li>
+<li style="background: #C9F3E7"><span class="grow">Keep a pattern</span><span class="xpchip">+40</span></li>
+<li style="background: #C9F3E7"><span class="grow">Look back on one miss</span><span class="xpchip">+15</span></li>
+<li><span class="grow"><b>All three</b></span><span class="xpchip">+25</span></li>
+</ul>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Streak day kept</h2>
+<p class="small">13 days. You gave real answers today; round 7’s “I don’t know” wasn’t needed for it.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Waiting for a grade</h2>
+<p class="small">Round 9 is still being graded. <b>XP pending</b> · it will be added to today.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Session summary" sees="10 rounds · XP breakdown · round 7 note" recent="Finished today’s plan" looks="Past answers · Library · Reviews · XP" placeholder="Why did round 5 only get +25?" suggest="Why did round 5 only get +25? | What should tomorrow focus on? | Explain 还 huán vs hái" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const C = [['我', 'wǒ', 'I'], ['明', 'míng', 'bright'], ['天', 'tiān', 'day (明天 tomorrow)'], ['去', 'qù', 'to go'], ['还', 'huán', 'return'], ['书', 'shū', 'book'], ['。', '', '']];
+    const R = [
+      [100, 'Review · exact retry', 'Read 50 + fixed after 11 days 25', '+75', '#19C39A'],
+      [100, 'Keep a pattern · 一边…一边…', 'Write a reply 35 + kept 75', '+110', '#19C39A'],
+      [90, 'Translate · read Mandarin', '40 × 0.9', '+36', '#19C39A'],
+      [100, 'Review · exact retry', 'Read 50 + fixed after 2 days 25', '+75', '#19C39A'],
+      [55, 'Spot the difference', 'Spotted the time 10 · meaning 15 · detail missed', '+25', '#FFC531'],
+      [0, 'Put events in order', 'Order wrong · nothing for guessing', '0', '#FF5C8A'],
+      [0, 'Translate · read Mandarin', 'I don’t know · never penalised', '0', '#FF5C8A'],
+      [60, 'Translate · hear Mandarin', '50 × 0.6', '+30', '#FFC531'],
+      ['…', 'Translate · write Mandarin', 'Still grading', 'pending', '#F0F1F7'],
+      [100, 'Choose the correct form', 'Measure word 条', '+8', '#19C39A']
+    ];
+    const link = s.link, sel = s.sel == null ? -1 : s.sel;
+    const WH = ['New word', 'Forgot a character', 'Word order / grammar', 'Mixed up similar words', 'Rushed or guessed'];
+    return {
+      rounds: R.map(r => ({ s: r[0], ex: r[1], why: r[2], xp: r[3] === '0' || r[3] === 'pending' ? r[3] : r[3] + ' XP', z: r[3] === '0' || r[3] === 'pending' ? 'zero' : '', bg: r[4] })),
+      chars: C.map((c, i) => ({ h: c[0], py: c[1], label: c[0] + ', link to note', cls: 'word' + (i === sel ? ' sel' : ''), pick: () => { if (c[0] === '。') return; this.setState({ sel: i, ask: c[0] === '还', link: c[0] === '还' ? null : c[0] + ' · ' + c[1] + ' · ' + c[2] + ' · reading' }); } })),
+      note: s.sel === 4 || link ? 'I understood everything except 还' : '',
+      ask: !!s.ask && !link,
+      linked: !!link, link: link || '',
+      pickHuan: () => this.setState({ link: '还 · huán · return · reading', ask: false }),
+      pickHai: () => this.setState({ link: '还 · hái · still · reading', ask: false }),
+      noteOnly: () => this.setState({ link: null, ask: false, sel: -1 }),
+      change: () => this.setState({ link: null, ask: true }),
+      clear: () => this.setState({ link: null, ask: false, sel: -1 }),
+      whyChips: WH.map((t, i) => { const why = s.why || [], on = why.indexOf(i) >= 0; return { t: t, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ why: on ? why.filter(j => j !== i) : why.concat([i]) }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

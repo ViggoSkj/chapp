@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character entry 还 — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a class="on" aria-current="page" href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head">
+<div class="row" style="gap: 20px; flex-wrap: nowrap">
+<span class="sticker" style="width: 104px; height: 104px; font-size: 64px; background: #FFC531; border-radius: 26px" lang="zh-Hans">还</span>
+<div class="stack" style="gap: 4px"><a class="eyebrow" href="library-d.dc.html" style="text-decoration: none">← Library</a><h1 class="title" style="font-size: 38px">还 has two uses.</h1><span class="small muted">Each meaning keeps its own history. Also in <span lang="zh-Hans" class="hz">还书 · 还钱 · 还是</span></span></div>
+</div>
+<div class="row"><button class="btn sm" type="button">Hear it</button><button class="btn sm" type="button">Add another meaning</button></div>
+</div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+<div class="row" style="gap: 14px; align-items: stretch" role="group" aria-label="Choose a meaning">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+<button class="{{ t.cls }}" type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}">
+<span class="row between" style="gap: 8px; width: 100%"><span class="row" style="gap: 8px"><span class="py" style="font-size: 18px">{{ t.py }}</span><span class="badge b-new" style="font-size: 12px; padding: 1px 8px; color: #1B1F3B">{{ t.role }}</span></span><span class="xpchip">{{ t.xpTxt }}</span></span>
+<b style="font-size: 18px">{{ t.m }}</b>
+<span class="tabbars" role="img" aria-label="{{ t.barsLabel }}"><sc-for list="{{ t.bars }}" as="d" hint-placeholder-count="3"><span class="{{ d.band }}"><span>{{ d.k }} {{ d.pct }}</span><span class="mbar"><i style="{{ d.w }}"></i></span></span></sc-for></span>
+</button>
+</sc-for>
+</div>
+<section class="card" style="padding: 24px; gap: 16px">
+<div class="row between"><h2 class="h2"><span lang="zh-Hans" class="hz">还</span> · {{ cur.py }} · {{ cur.m }}</h2><div class="row" style="gap: 8px"><sc-for list="{{ cur.tags }}" as="g" hint-placeholder-count="2"><span class="badge b-info">{{ g }}</span></sc-for><button class="chipbtn" type="button" style="border-style: dashed; min-height: 32px">+ Group</button></div></div>
+<div class="grid g3" style="gap: 14px">
+<sc-for list="{{ cur.ev }}" as="v" hint-placeholder-count="3">
+<div class="{{ v.cls }}">
+<div class="row between"><b>{{ v.skill }}</b><span class="small" style="font-weight: 700">{{ v.kind }}</span></div>
+<span class="pct" role="img" aria-label="{{ v.label }}">{{ v.pct }}</span>
+<span class="mbar"><i style="{{ v.w }}"></i></span>
+<span class="small" style="font-weight: 700">{{ v.head }}</span>
+<div class="stack" style="gap: 2px"><span class="spark" aria-hidden="true"><sc-for list="{{ v.trend }}" as="h" hint-placeholder-count="8"><i class="{{ h.band }}" style="{{ h.st }}"></i></sc-for></span><span class="small muted" style="font-size: 12px">Last 4 weeks</span></div>
+<span class="msub">{{ v.next }}</span>
+</div>
+</sc-for>
+</div>
+<div class="row" style="gap: 10px 18px; padding: 14px 16px; border: 2px solid #1B1F3B; border-radius: 16px; background: #FFF7DB">
+<span class="xpchip" style="font-size: 15px; min-height: 34px">{{ cur.xpTxt }}</span>
+<span class="small" style="font-weight: 700">earned practising this meaning</span>
+<span class="row small" style="gap: 6px 14px; margin-left: auto"><sc-for list="{{ cur.tracks }}" as="k" hint-placeholder-count="4"><span><span class="muted">{{ k.t }}</span> <b>{{ k.xp }}</b></span></sc-for></span>
+</div>
+<p class="small">{{ cur.note }}</p>
+</section>
+<section class="card blue" style="padding: 24px; gap: 16px">
+<div class="row between"><div class="stack" style="gap: 2px"><span class="eyebrow" style="color: #DCE3FF">Practice this use</span><h2 class="h2">Practise “{{ cur.m }}” on purpose</h2></div><span class="badge" style="color: #1B1F3B">Graded · usual exercise XP</span></div>
+<div class="row" style="gap: 12px">
+<div class="seg" role="group" aria-label="Skill to practise"><sc-for list="{{ skills }}" as="k" hint-placeholder-count="4"><button class="{{ k.cls }}" type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}">{{ k.t }}</button></sc-for></div>
+<div class="seg" role="group" aria-label="Number of rounds"><sc-for list="{{ lens }}" as="n" hint-placeholder-count="3"><button class="{{ n.cls }}" type="button" onClick="{{ n.pick }}" aria-pressed="{{ n.on }}">{{ n.t }}</button></sc-for></div>
+</div>
+<p style="font-size: 17px">{{ planTxt }}</p>
+<div class="row between"><span class="small muted">Fresh sentences each round · your familiar words fill in the rest · checked so the round really needs this meaning</span><button class="btn yel" type="button">Start {{ lenN }} rounds →</button></div>
+</section>
+<section class="card" style="padding: 24px; gap: 14px">
+<div class="row between"><h2 class="h3">Examples you’ve met</h2><span class="hint">Tap ▶ to hear · no XP for browsing</span></div>
+<div class="stack" style="gap: 10px">
+<sc-for list="{{ cur.ex }}" as="x" hint-placeholder-count="3">
+<div class="ex"><button class="btn sm" type="button" aria-label="Play this sentence" style="min-width: 44px; padding: 0 12px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#1B1F3B"></path></svg></button><span class="hz" lang="zh-Hans">{{ x.a }}<mark>还</mark>{{ x.b }}</span><span class="grow muted">{{ x.en }}</span><span class="small muted">{{ x.where }}</span></div>
+</sc-for>
+</div>
+</section>
+<section class="card flat" style="padding: 20px; gap: 10px">
+<h2 class="h3">Where this entry comes from</h2>
+<ul class="list">
+<sc-for list="{{ cur.src }}" as="r" hint-placeholder-count="2"><li><span class="badge b-new">{{ r.kind }}</span><span class="grow">{{ r.t }}</span><span class="small muted">{{ r.when }}</span></li></sc-for>
+</ul>
+</section>
+</div>
+<aside class="rail">
+<section class="card" style="padding: 20px; gap: 14px">
+<div class="row between"><h2 class="h3">History</h2><span class="small muted">{{ cur.py }} only</span></div>
+<ul class="tl">
+<sc-for list="{{ cur.hist }}" as="h" hint-placeholder-count="4">
+<li><i class="{{ h.k }}"></i><div class="stack" style="gap: 2px"><span class="when">{{ h.when }}</span><b style="font-size: 15px">{{ h.t }}</b><span class="small muted">{{ h.d }}</span><span class="row" style="gap: 8px; margin-top: 4px"><span class="{{ h.xpCls }}" style="min-height: 24px; font-size: 12px">{{ h.xp }}</span><span class="small" style="font-weight: 700">{{ h.move }}</span></span></div></li>
+</sc-for>
+</ul>
+</section>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ true }}">
+<section class="card" style="padding: 20px; gap: 12px; background: #FFF7DB">
+<div class="row between"><h2 class="h3">Your note</h2><span class="small muted">30 Nov · reading</span></div>
+<p class="small" style="color: #1B1F3B">“I understood everything except 还.”</p>
+<sc-if value="{{ linkView }}" hint-placeholder-val="{{ true }}">
+<div class="stack" style="gap: 8px"><span class="small"><b>Read as:</b> practise <span lang="zh-Hans" class="hz">还</span> · {{ linkTo }} · reading</span>
+<div class="row" style="gap: 8px"><button class="btn sm" type="button" onClick="{{ editLink }}">Change</button><button class="btn sm ghost" type="button" onClick="{{ keepNote }}">Just keep the note</button></div></div>
+</sc-if>
+<sc-if value="{{ linkEdit }}" hint-placeholder-val="{{ false }}">
+<div class="stack" style="gap: 8px"><span class="small"><b>Which one did you mean?</b></span>
+<sc-for list="{{ linkOpts }}" as="o" hint-placeholder-count="3"><button class="{{ o.cls }}" type="button" onClick="{{ o.pick }}" style="justify-content: flex-start">{{ o.t }}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ noteOnly }}" hint-placeholder-val="{{ false }}">
+<div class="row between"><span class="small"><b>Kept as a note.</b> It won’t change what comes back.</span><button class="btn sm" type="button" onClick="{{ editLink }}">Link it</button></div>
+</sc-if>
+<span class="small muted">A note only changes what comes back next. It never changes a grade or XP.</span>
+</section>
+</sc-if>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Library · 还 · {{ cur.py }}" sees="both meanings · strength bars · history · your note" recent="Opened 还 · Switched meaning" looks="Past answers · Reviews · Examples · XP" placeholder="How do I hear the difference between hái and huán?" suggest="How do I hear hái vs huán? | Why did my listening drop? | Give me a sentence with huán" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const band = p => p == null ? 'band-nm' : p >= 80 ? 'band-hi' : p >= 50 ? 'band-mid' : 'band-lo';
+    const meter = (skill, p, est, head, trend, next) => ({
+      skill: skill, head: head, next: next,
+      kind: p == null ? 'Not measured' : est ? 'Estimate' : 'Measured',
+      pct: p == null ? '—' : p + '%', w: 'width: ' + (p || 0) + '%',
+      cls: 'mt big ' + band(p) + (est ? ' band-est' : ''),
+      label: skill + ': ' + (p == null ? 'not measured' : p + '% chance of getting it right today' + (est ? ', estimate' : '')),
+      trend: trend.map(v => ({ band: v == null ? '' : band(v), st: 'height: ' + (v == null ? 6 : Math.max(8, v)) + '%' }))
+    });
+    const U = {
+      huan: { py: 'huán', m: 'return something', role: 'verb', tags: ['everyday', 'this week'], xp: 130,
+        tracks: [['Reading', 100], ['Listening', 0], ['Writing', 0], ['Revisit', 30]],
+        ev: [
+          meter('Reading', 84, false, '2 unaided answers on different days', [null, null, null, 35, 30, 70, 84, 82], 'Stays above 70% for about 6 more days'),
+          meter('Listening', 31, false, 'Tested once: wrote “borrow”', [null, null, null, null, 55, 55, 31, 30], 'Comes back in your next session'),
+          meter('Writing', null, false, 'Used once, right after an example', [null, null, null, null, null, null, null, null], 'One writing round will measure it')],
+        note: 'Hearing 还 in a sentence about something else doesn’t move these bars. Only answers that needed “return” do.',
+        ex: [{ a: '我明天去', b: '书。', en: 'I’m returning the books tomorrow.', where: 'Translate · 2 Dec' }, { a: '你什么时候', b: '我伞？', en: 'When will you give my umbrella back?', where: 'Translate · 1 Dec' }, { a: '她下午去', b: '书。', en: 'She’s returning books this afternoon.', where: 'Listening · 3 Dec' }],
+        src: [{ kind: 'Anki', t: 'Reviewed card from your deck (one note, two card directions)', when: 'since 14 Oct' }, { kind: 'You', t: 'Added to group “this week”', when: '2 Dec' }],
+        hist: [
+          { k: 'bad', when: 'Tue 3 Dec · Listening', t: 'Missed: wrote “borrow books”', d: 'Translate · audio → English', xp: '0 XP', move: 'Listening 55% → 31%' },
+          { k: 'ok', when: 'Mon 2 Dec · Reading', t: 'Understood, no hint', d: 'Translate · Mandarin → English', xp: '+50 XP', move: 'Reading 70% → 84%' },
+          { k: 'ok', when: 'Sun 1 Dec · Reading', t: 'Understood a fresh sentence after your note', d: '50 for the answer + 30 fix bonus', xp: '+80 XP', move: 'Reading 35% → 70%' },
+          { k: 'said', when: 'Sat 30 Nov · Reading', t: 'You said you missed it', d: '“I understood everything except 还.”', xp: 'No XP', move: 'Reading 60% → 35%' },
+          { k: 'none', when: 'Thu 28 Nov · Writing', t: 'Used it after seeing an example', d: 'Helped answers don’t count as your own', xp: 'No XP', move: 'Writing not measured' }] },
+      hai: { py: 'hái', m: 'still, yet', role: 'adverb', tags: ['everyday'], xp: 35,
+        tracks: [['Reading', 0], ['Listening', 0], ['Writing', 15], ['Grammar', 20]],
+        ev: [
+          meter('Reading', 62, true, 'From 3 starting credits, no tested answer yet', [55, 58, 60, 62, 62, 61, 62, 62], 'A tested answer will firm this up'),
+          meter('Listening', null, false, 'Heard 5×, never tested', [null, null, null, null, null, null, null, null], 'A listening round will measure it'),
+          meter('Writing', 71, true, '1 correct answer in your own reply', [null, null, null, null, null, null, 72, 71], 'One more on another day makes it solid')],
+        note: 'Starting credit is only an estimate. It helps choose familiar words for other sentences, but it isn’t a tested answer.',
+        ex: [{ a: '他', b: '在看书。', en: 'He’s still reading.', where: 'Daily Q&A · 29 Nov' }, { a: '现在', b: '很早。', en: 'It’s still early.', where: 'Your reply · 1 Dec' }],
+        src: [{ kind: 'You', t: 'Added by hand with reading hái and role adverb', when: '4 Dec' }, { kind: 'Past', t: 'Matched to 3 high-scoring exercises from before the library existed', when: 'import' }],
+        hist: [
+          { k: 'ok', when: 'Sun 1 Dec · Writing', t: 'Used it correctly in a reply', d: 'Meaning 15 + grammar 20 · word order graded separately', xp: '+35 XP', move: 'Writing → 71% (first answer)' },
+          { k: 'inf', when: 'Fri 29 Nov · Reading', t: 'Starting credit', d: 'Past exercise scored 95%', xp: 'No XP', move: 'Reading estimate → 62%' },
+          { k: 'inf', when: 'Earlier · Reading', t: '2 more starting credits', d: 'From past exercises', xp: 'No XP', move: '' }] }
+    };
+    const s = this.state || {};
+    const use = s.use || 'huan', cur = U[use];
+    const skill = s.skill || 'listen', len = s.len || 5;
+    const link = s.link || 'huan';
+    const SK = [['read', 'Reading'], ['listen', 'Listening'], ['write', 'Writing'], ['mix', 'Mix']];
+    const PLAN = {
+      read: 'Read short sentences where you have to understand “' + cur.m + '” to answer.',
+      listen: 'Hear a short message where catching “' + cur.m + '” is the point, then say what it means in English.',
+      write: 'Write fresh Mandarin that needs “' + cur.m + '”. Meaning and grammar are checked separately.',
+      mix: 'Alternate reading, listening and writing rounds, with your weakest skill coming up most.'
+    };
+    return {
+      cur: { py: cur.py, m: cur.m, tags: cur.tags, note: cur.note, ex: cur.ex, src: cur.src, ev: cur.ev,
+        xpTxt: cur.xp + ' XP',
+        tracks: cur.tracks.map(t => ({ t: t[0], xp: String(t[1]) })),
+        hist: cur.hist.map(h => Object.assign({}, h, { xpCls: h.xp.charAt(0) === '+' ? 'xpchip' : 'xpchip zero' })) },
+      tabs: ['huan', 'hai'].map(id => { const u = U[id], on = use === id; return { py: u.py, m: u.m, role: u.role, on: on, cls: on ? 'usetab on' : 'usetab',
+        xpTxt: u.xp + ' XP',
+        bars: u.ev.map(v => ({ k: v.skill.charAt(0), pct: v.pct, w: v.w, band: v.cls.replace('mt big ', '') })),
+        barsLabel: u.ev.map(v => v.label).join('; '), pick: () => this.setState({ use: id }) }; }),
+      skills: SK.map(x => ({ t: x[1], on: skill === x[0], cls: skill === x[0] ? 'on' : '', pick: () => this.setState({ skill: x[0] }) })),
+      lens: [3, 5, 8].map(n => ({ t: n + ' rounds', on: len === n, cls: len === n ? 'on' : '', pick: () => this.setState({ len: n }) })),
+      lenN: String(len),
+      planTxt: PLAN[skill],
+      hasNote: link === 'hai' ? use === 'hai' : use === 'huan',
+      linkTo: link === 'hai' ? 'hái · still' : 'huán · return',
+      linkView: !s.editing && link !== 'none',
+      linkEdit: !!s.editing,
+      noteOnly: !s.editing && link === 'none',
+      editLink: () => this.setState({ editing: true }),
+      keepNote: () => this.setState({ link: 'none', editing: false }),
+      linkOpts: [['huan', '还 · huán · return'], ['hai', '还 · hái · still'], ['none', 'Just keep the note']].map(o => ({ t: o[1], cls: link === o[0] ? 'chipbtn on' : 'chipbtn', pick: () => this.setState({ link: o[0], editing: false }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

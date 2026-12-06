@@ -6,75 +6,9 @@ shipped behaviour: check the app source and tests for what is actually built.
 Live board: https://claude.ai/artifact/AEqbsjSsHzTup1o2eCjAJm (private to the
 owner; open it in claude.ai).
 
-## Overhaul context
+## Feature and implementation spec
 
-The full plans live with the overhaul docs in
-[ViggoSkj/ChappBackend](https://github.com/ViggoSkj/ChappBackend):
-
-- **Research report:** *Chapp app overhaul plan*.
-- **Decision plan:** *Chapp overhaul decision plan*, with decisions D1–D22 and
-  work items P0–P4.
-- **XP plan:** `XP-PLAN.md`.
-
-This section is a summary for frontend work. When it disagrees with those
-documents, they win.
-
-### Why an overhaul
-
-Chapp is being improved step by step on top of the existing system, not
-rewritten. The core loop is mature and well tested: it generates a sentence from
-reviewed Anki vocabulary, takes a free-text answer, grades it with AI, then
-retries the sentence or schedules a review. The newer layers are weaker.
-Grammar, games and study were added quickly, rely on browser state and
-hard-coded content, and are not connected to the core loop. The audit found:
-
-- **Code drift.** Production runs code that neither GitHub `main` has
-  (Concepts, Journey/Roadmap, grammar choices, readiness, the `practice_work`
-  queue). An overhaul branched from `main` would regress production.
-- **Answer leaks.** Grammar games send the correct answer to the browser,
-  check it there and keep history in `localStorage`. `/exercises/{id}/sound`
-  can return answer audio before the question is answered.
-- **Scattered reviews.** Five separate review mechanisms; reviews come from
-  the newest 100 answers and can disappear before they fall due.
-- **Thin frontend tests.** 7 unit tests plus Playwright scripts run by hand;
-  games, grammar, study and roadmap have no tests.
-
-### Phases
-
-| Phase | Goal | What it means for the frontend |
-| --- | --- | --- |
-| 0 — Freeze and reconcile | One source of truth; CI in both repos | Uncommitted work (roadmap, grammar choice practice, choice options, Playground theme) is committed on a branch on top of the reconciled `main` |
-| 0b — Known defects | Stop leaks and stalls | Usage tracking adds `/games`, `/grammar`, `/study`, `/roadmap`, `/concepts`; error tracking |
-| 1 — Data foundation | The server owns every answer and every review schedule | Types generated from a shared `openapi.json` contract; choice and ordering exercises checked on the server; FSRS `review_items` replace browser-local reviews |
-| 2 — XP and the new interface | XP plan steps 1–2 | `GET /xp` and an `xp {amount, pending, breakdown[]}` block on answer responses; why-missed reasons stored; **these boards built as the Playground theme + Workbench layout behind a feature flag** (P2-6) |
-| 3 — Consolidated practice | 8-exercise menu and one Review inbox | Spot the difference, Rewrite, Put events in order; one Review inbox replaces the failed queue, shuffle, revisit and game review; dictionary-backed character panel |
-| 4 — Platform | Long-term footing | Routes move from Neuron to ASP.NET Core 10 one at a time; sign-in moves last |
-
-Critical path to the new UI: reconcile `main` → CI → migration runner → FSRS
-review items → XP computed when an answer is saved → XP API → Workbench UI.
-
-### Decisions so far
-
-- **Backend:** stay on Neuron for now. Migrate route by route to ASP.NET
-  Core 10 in Phase 4, or sooner if Neuron can't load .NET 10.
-- **Reviews:** FSRS schedules only Chapp's own items (patterns, grammar
-  points, measure words, missed details). Anki keeps vocabulary, and Chapp
-  stores no Anki content.
-- **AI:** every model call goes through one gateway. The provider and model
-  are set per task in configuration; OpenAI is the default and Claude is
-  added alongside. Don't hard-wire a provider in the UI.
-- **Audience:** your own Anki deck only. Payments and vocabulary from outside
-  Anki are deferred.
-- **Already settled:**
-  - XP comes only from grades, split over five tracks: Reading, Listening,
-    Writing, Grammar, Revisit.
-  - "Don't know" on its own doesn't keep a streak; rest days are allowed.
-  - Daily goal of 50 / 150 / 300 XP (default 150).
-  - The Study workspace earns no XP. There are no leaderboards, no badges for
-    raw counts, and **no XP preview computed only in the frontend**.
-
-The rest of D1–D22 are still open. Until each is chosen, its recommended
-option applies; the decision plan lists them.
+The [Chapp specification](../../../reports/Chapp%20overhaul%20decision%20plan.md) defines the eight exercises, grading, learning library, Review inbox, XP, assistant, and backend contracts. These boards show how those features fit together on screen. They use sample data. The [research report](../../../reports/Chapp%20app%20overhaul%20plan.md) records the source audit and design rationale.
 
 ## What is here
 
@@ -90,6 +24,46 @@ option applies; the decision plan lists them.
 | `grammar-d.dc.html` | Grammar |
 | `games-d.dc.html` | Games |
 | `study-d.dc.html` | Study workspace |
+| `library-d.dc.html` | Character library: search, filters, per-skill evidence, Add to library, List/Grid switch |
+| `library-grid-d.dc.html` | The library board opened in its compact grid view (imports `library-d`) |
+| `companion.dc.html` | Corner assistant, imported by every board with that page's context. Closed it's a pill in the lower-right, open it's a chat panel. |
+| `library-entry-d.dc.html` | Character entry (还): one tab per meaning, evidence, Practice this use, history, linked note |
+
+Redesigns of the remaining existing pages:
+
+| File | Board | Replaces |
+| --- | --- | --- |
+| `home-d.dc.html` | Today: today's plan, daily goal (50 / 150 / 300), quests, Review inbox counts, weekly goals, streak with rest days | `/` (was the progress dashboard) |
+| `progress-d.dc.html` | Progress: level, the five tracks, XP per day, practice pace, badges, streak calendar, goals, XP pending | `/progress` |
+| `roadmap-d.dc.html` | Then and now: an earlier and a later answer to the same sentence, over full history | `/roadmap` |
+| `review-d.dc.html` | Review inbox: missed items, missed details and due reviews in one list, with exact retry / fresh prompt / due review and their bonuses | `/reviews` (demo) and the failed queue, shuffle, revisit and game review |
+| `connections-d.dc.html` | Anki sync (eligible, new, lapsed, unresolved, failed-sync state), the one-time starting-credit import, importing Study pins, account, service status | `/connections` |
+| `login-d.dc.html` | Sign in, with an error state | `/login` |
+| `usage-d.dc.html` | Owner usage report: pages (new routes included), API timings, browser performance, Workbench vs current layout | `/usage` |
+
+New pages the backend overhaul docs need:
+
+| File | Board | Source |
+| --- | --- | --- |
+| `session-d.dc.html` | End of a Daily practice session: XP by track and per round, quests, level-up, pending grade, and "Look back on a miss" with tap-to-link (还 → huán or hái, Change / Clear link) | `XP-PLAN.md`, `LEARNING-LIBRARY.md` (Explaining a miss) |
+| `focus-d.dc.html` | Practice this use (还 · huán): skill, show or hide the form, set length, then a focused writing round with separate meaning and target results | `EXERCISE-SETTINGS-AND-GRADED-ATTEMPTS.md` |
+| `exercises-d.dc.html` | The 8-exercise menu, filterable by skill, with where the old modes went | backend overhaul `README.md` |
+| `spot-d.dc.html` | 2 · Spot the difference: spot it (10), then a fresh sentence (15 + 15) | same, plus `XP-PLAN.md` |
+| `order-d.dc.html` | 3 · Put events in order: reading or listening, 12 XP only for the whole order | same |
+| `evidence-d.dc.html` | 4 · Find the evidence: answer, then tap the supporting phrase | same |
+| `reply-d.dc.html` | 6 · Write a reply: named pattern, combine two facts, mixed review; hint ×0.5 | same |
+| `rewrite-d.dc.html` | 7 · Rewrite a sentence: change a fact, make a question, repair my own mistake (Revisit) | same |
+| `predict-d.dc.html` | 8 · Predict and check: unscored guess, scored ending, transcript after | same |
+
+Exercises 1 and 5 already have boards (Translate, Grammar). All boards now share
+one sidebar: Today, Daily Q&A, Review inbox, Exercises, the existing modes,
+Study, Library, Progress, Roadmap, Connections and Usage report.
+
+The two library boards follow `LEARNING-LIBRARY.md` and
+`PRACTICE-DATA-AND-CARRYOVER.md` in the backend overhaul docs. Counts shown as
+`[N]` are placeholders for real numbers. On these boards the sidebar entry
+"Vocabulary" is renamed "Library", because the library replaces the vocabulary
+browser.
 
 The `.dc.html` files only render inside the claude.ai design canvas. They load
 `./support.js`, which the canvas runtime provides and which is not in this
@@ -112,8 +86,12 @@ are only in the artifact's version history.
   A trial skin is in `app/theme-playground.css`.
 - **Layout: Workbench + XP ("D").** Every mode has the same three columns: a
   sidebar with navigation and an XP level card; a main card for the exercise;
-  and a right rail with the character panel, queue or history, and a companion
-  context box with an "Ask" input.
+  and a right rail with the character panel and queue or history. The AI
+  assistant isn't in the rail. It's always in the lower-right corner of every
+  page, given that page's context. Its lookups need backend support, described
+  in `ASSISTANT-CONTEXT.md` in the backend overhaul docs. Both side columns stay in place while the
+  main column scrolls; each scrolls on its own if it is taller than the window.
+  On narrow screens they stack and scroll with the page.
 - **XP surface.** The level card shows level, progress to the next level, today
   against the daily goal, and the streak. Every answer shows a "+N XP" banner
   with the reason. The numbers on the boards are placeholders.
@@ -136,16 +114,36 @@ are only in the artifact's version history.
 
 ## Needs backend support
 
-None of these are on `main` yet. Agree each contract in the backend repository before
-building UI that depends on it.
+The screens use the following backend contracts.
 
-- **XP.** Server-side XP calculation and storage, levels, the daily goal and the
+- **XP.** Server-side XP calculation, levels, the daily goal and the
   streak. The XP plan (`XP-PLAN.md`, kept with the overhaul docs in
   [ViggoSkj/ChappBackend](https://github.com/ViggoSkj/ChappBackend)) recommends
-  score-based XP with skill tracks and retention bonuses. Its owner decisions are
-  still open.
+  score-based XP with skill tracks and retention bonuses. The calculation and day-attribution choices are recorded in the feature spec.
 - **Why-missed reasons.** A field on the answer or review record for the chosen
-  chips and free text, so scheduling can use them (P2-3). The 2026-12-02
-  "attempt reflections" release may already store some of this; P0-4 checks.
+  chips and free text. Preserve existing attempt reflections and expose the linked difficulty to Review.
 - **Games.** Answers checked and XP awarded on the server, not trusted from the
   client.
+- **Library strength.** For each meaning and skill, a 0–100% estimate of the
+  chance of getting it right today, with a flag for "estimate" (only starting
+  credit or one answer) and a short history for the trend bars. FSRS
+  retrievability per `review_items` entry fits this. The library boards show it
+  as bars instead of "2 of 3" counts.
+- **XP per meaning.** XP from the graded rounds whose target was this meaning,
+  split by track. The XP plan pays each round once, so this is a sum over
+  targeted attempts. Supporting words get none, so nothing is counted twice.
+- **Review inbox.** One list built from FSRS `review_items`, saved misses and
+  why-missed links, with the time since the miss (the fix bonus needs 20 h) and
+  which action each item offers.
+- **Quests, badges, rest days, weekly bonus.** Computed from saved history,
+  as `GET /xp` in `XP-PLAN.md` describes.
+- **Focused rounds.** The `focus` object on `POST /exercises`, a target
+  verdict (`demonstrated` / `missed` / `unassessed`) on the grade, and a
+  recoverable "couldn't make a round for this meaning" failure.
+- **Miss links.** A separately editable link from an attempt note to a library
+  entry and skill, as the session summary's tap-to-link needs.
+- **Import status.** Progress of the one-time starting-credit import and of
+  the Anki sync (last snapshot, lapsed, unresolved, failed).
+- **Server-checked new exercises.** Spot the difference, Put events in order,
+  Find the evidence, Rewrite and Predict and check send the correct answer only
+  after submission and return separate part scores.

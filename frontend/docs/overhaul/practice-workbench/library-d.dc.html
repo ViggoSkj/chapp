@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character library — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a class="on" aria-current="page" href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Character library · Anki + your own additions</span><h1 class="title" style="font-size: 38px">Everything you’ve met.</h1></div><div class="row"><button class="btn sm" type="button">Refresh from Anki</button><button class="btn sm yel" type="button" onClick="{{ toggleAdd }}">{{ addLabel }}</button></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+<sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 22px; gap: 16px; background: #FFF7DB">
+<div class="row between"><h2 class="h3">Add to library</h2><span class="small muted">Only the form is required</span></div>
+<div class="grid g2" style="gap: 14px">
+<label class="field">Form<input lang="zh-Hans" placeholder="e.g. 还" style="font-family: 'Noto Sans SC', Rubik, sans-serif"></label>
+<label class="field">Reading <span class="muted" style="font-weight: 500">(optional)</span><input placeholder="e.g. huán"></label>
+<label class="field">Meaning <span class="muted" style="font-weight: 500">(optional)</span><input placeholder="e.g. return something"></label>
+<label class="field">Groups <span class="muted" style="font-weight: 500">(optional)</span><input placeholder="e.g. travel, this week"></label>
+</div>
+<label class="field">Example sentence <span class="muted" style="font-weight: 500">(optional)</span><input lang="zh-Hans" placeholder="e.g. 我明天去还书。" style="font-family: 'Noto Sans SC', Rubik, sans-serif"></label>
+<div class="stack" style="gap: 8px">
+<b class="small">Already in your library for 还 — is it one of these?</b>
+<ul class="list">
+<li><span class="hz" style="font-size: 22px; font-weight: 700">还</span><span class="py">huán</span><span class="grow">return something · verb</span><button class="btn sm" type="button">Same meaning</button></li>
+<li><span class="hz" style="font-size: 22px; font-weight: 700">还</span><span class="py">hái</span><span class="grow">still, yet · adverb</span><button class="btn sm" type="button">Same meaning</button></li>
+</ul>
+</div>
+<div class="actionbar"><span class="small muted">A later Anki match joins this entry and keeps your tags and history.</span><div class="row"><button class="btn sm ghost" type="button" onClick="{{ toggleAdd }}">Cancel</button><button class="btn sm blue" type="button">Add as a new meaning</button></div></div>
+</section>
+</sc-if>
+<section class="card" style="padding: 22px; gap: 16px">
+<label class="field">Search characters, words and patterns<input lang="zh-Hans" placeholder="还 · huán · return · 一边…一边…" onInput="{{ search }}" style="font-family: 'Noto Sans SC', Rubik, sans-serif; font-size: 20px"></label>
+<div class="stack" style="gap: 10px">
+<div class="row" style="gap: 8px"><span class="lbl" style="min-width: 96px">Skill history</span>
+<div class="seg" role="group" aria-label="Skill history"><sc-for list="{{ gaps }}" as="g" hint-placeholder-count="4"><button class="{{ g.cls }}" type="button" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}">{{ g.t }}</button></sc-for></div>
+</div>
+<div class="row" style="gap: 8px"><span class="lbl" style="min-width: 96px">Role</span>
+<sc-for list="{{ roles }}" as="r" hint-placeholder-count="5"><button class="{{ r.cls }}" type="button" onClick="{{ r.toggle }}" aria-pressed="{{ r.on }}">{{ r.t }}</button></sc-for>
+</div>
+<div class="row" style="gap: 8px"><span class="lbl" style="min-width: 96px">Groups</span>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><button class="{{ g.cls }}" type="button" onClick="{{ g.toggle }}" aria-pressed="{{ g.on }}">{{ g.t }}</button></sc-for>
+<button class="chipbtn" type="button" style="border-style: dashed">+ New group</button>
+</div>
+</div>
+</section>
+<div class="row between"><div class="row" style="gap: 14px"><b>{{ countTxt }}</b><span class="small muted">Sorted by: weakest skill first</span></div>
+<div class="seg" role="group" aria-label="View"><sc-for list="{{ views }}" as="w" hint-placeholder-count="2"><button class="{{ w.cls }}" type="button" onClick="{{ w.pick }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-for></div></div>
+<sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
+<div class="row small" style="gap: 6px 16px; font-weight: 600"><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = chance you’d get it right today</span>
+<span class="row band-hi" style="gap: 6px; flex-wrap: nowrap"><span class="mbar" style="width: 44px; height: 8px; border-width: 1.5px"><i style="width: 85%"></i></span>measured</span>
+<span class="row band-mid band-est" style="gap: 6px; flex-wrap: nowrap"><span class="mbar" style="width: 44px; height: 8px; border-width: 1.5px"><i style="width: 60%"></i></span>estimate</span>
+<span class="row band-nm" style="gap: 6px; flex-wrap: nowrap"><span class="mbar" style="width: 44px; height: 8px; border-width: 1.5px"><i style="width: 0%"></i></span>not measured</span></div>
+<div class="libgrid">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="18">
+<a class="{{ t.cls }}" href="{{ t.href }}" aria-label="{{ t.label }}">
+<span class="tpy">{{ t.py }}</span><b class="{{ t.gCls }}" lang="zh-Hans">{{ t.h }}</b><span class="tm">{{ t.m }}</span>
+<sc-if value="{{ t.resolved }}" hint-placeholder-val="{{ true }}"><span class="skb" aria-hidden="true"><span class="{{ t.R.band }}">R<span class="mbar"><i style="{{ t.R.w }}"></i></span></span><span class="{{ t.L.band }}">L<span class="mbar"><i style="{{ t.L.w }}"></i></span></span><span class="{{ t.W.band }}">W<span class="mbar"><i style="{{ t.W.w }}"></i></span></span></span>
+<span class="{{ t.xpCls }}">{{ t.xpTxt }}</span></sc-if>
+<sc-if value="{{ t.unresolved }}" hint-placeholder-val="{{ false }}"><span class="badge b-warn" style="margin-top: 6px; font-size: 11px; padding: 1px 8px">Pick meaning</span></sc-if>
+</a>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+<div class="libhead" aria-hidden="true"><span>Entry</span><span>Reading</span><span>Listening</span><span>Writing</span><span>XP earned</span></div>
+<div class="stack" style="gap: 12px">
+<sc-for list="{{ rows }}" as="e" hint-placeholder-count="6">
+<div class="{{ e.rowCls }}">
+<div class="{{ e.whoCls }}"><span class="{{ e.stickerCls }}" lang="zh-Hans">{{ e.h }}</span><div class="stack" style="gap: 2px; min-width: 0"><div class="row" style="gap: 8px"><span class="py">{{ e.py }}</span><span class="badge b-new" style="font-size: 12px; padding: 1px 8px">{{ e.role }}</span></div><b style="font-size: 15px">{{ e.m }}</b><span class="small muted">{{ e.meta }}</span></div></div>
+<sc-if value="{{ e.resolved }}" hint-placeholder-val="{{ true }}">
+<div class="evs">
+<div class="{{ e.R.cls }}" role="img" aria-label="{{ e.R.label }}"><div class="row between"><b>Reading</b><span class="pct">{{ e.R.pct }}</span></div><span class="mbar"><i style="{{ e.R.w }}"></i></span><span class="msub">{{ e.R.sub }}</span></div>
+<div class="{{ e.L.cls }}" role="img" aria-label="{{ e.L.label }}"><div class="row between"><b>Listening</b><span class="pct">{{ e.L.pct }}</span></div><span class="mbar"><i style="{{ e.L.w }}"></i></span><span class="msub">{{ e.L.sub }}</span></div>
+<div class="{{ e.W.cls }}" role="img" aria-label="{{ e.W.label }}"><div class="row between"><b>Writing</b><span class="pct">{{ e.W.pct }}</span></div><span class="mbar"><i style="{{ e.W.w }}"></i></span><span class="msub">{{ e.W.sub }}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ e.unresolved }}" hint-placeholder-val="{{ false }}">
+<div class="unres"><span class="grow">Anki has two readings. It stays searchable and gets its own history once you pick one.</span><button class="btn sm" type="button">Pick a meaning</button></div>
+</sc-if>
+<div class="act"><span class="{{ e.xpCls }}" aria-label="{{ e.xpLabel }}">{{ e.xpTxt }}</span><a class="btn sm" href="{{ e.href }}" aria-label="{{ e.openLabel }}">Open</a></div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+<div class="row center"><button class="btn sm" type="button" onClick="{{ showAll }}">{{ moreTxt }}</button></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+<section class="card flat" style="padding: 22px; gap: 12px; border-style: dashed">
+<b>No uses match all of these filters.</b>
+<p class="small">Drop one to widen the search:</p>
+<div class="row" style="gap: 8px"><sc-for list="{{ relax }}" as="x" hint-placeholder-count="2"><button class="chipbtn" type="button" onClick="{{ x.drop }}">Remove “{{ x.t }}”</button></sc-for></div>
+</section>
+</sc-if>
+</div>
+<aside class="rail">
+<section class="card" style="padding: 20px; gap: 12px">
+<h2 class="h3">How strong is it?</h2>
+<p class="small">Each bar is Chapp’s estimate of how likely you’d get this meaning right <b style="color: #1B1F3B">today</b> in that skill. Unaided correct answers on different days push it up. It slowly fades while you don’t practise it.</p>
+<div class="stack" style="gap: 8px">
+<div class="mt band-hi"><div class="row between"><b>Measured</b><span class="pct">84%</span></div><span class="mbar"><i style="width: 84%"></i></span><span class="msub">Several graded answers</span></div>
+<div class="mt band-mid band-est"><div class="row between"><b>Estimate</b><span class="pct">62%</span></div><span class="mbar"><i style="width: 62%"></i></span><span class="msub">Starting credit or one answer so far</span></div>
+<div class="mt band-lo"><div class="row between"><b>Weak</b><span class="pct">31%</span></div><span class="mbar"><i style="width: 31%"></i></span><span class="msub">Missed recently · comes back soon</span></div>
+<div class="mt band-nm"><div class="row between"><b>Not measured</b><span class="pct">—</span></div><span class="mbar"><i style="width: 0%"></i></span><span class="msub">Seen or heard, never tested</span></div>
+</div>
+<div class="row" style="gap: 10px; flex-wrap: nowrap; align-items: flex-start"><span class="xpchip">130 XP</span><span class="small muted">XP from graded rounds that tested this meaning. Each round pays once, so other words in the sentence get none of it.</span></div>
+</section>
+<section class="card" style="padding: 20px; gap: 12px; background: #DCE3FF">
+<div class="row between"><h2 class="h3">Past exercises imported</h2><span class="badge b-ok">Done</span></div>
+<p class="small" style="color: #1B1F3B">Every exercise you scored 90% or more gave each character in it one credit for that skill. Old successes keep their date.</p>
+<dl class="dl small" style="grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px">
+<dt>Exercises used</dt><dd><b>[N]</b></dd>
+<dt>Characters credited</dt><dd><b>[N]</b></dd>
+<dt>Finished</dt><dd><b>[date]</b></dd>
+</dl>
+</section>
+<section class="row" aria-label="Anki sync" style="gap: 10px; flex-wrap: nowrap; padding: 10px 14px; border: 2px solid #1B1F3B; border-radius: 14px; background: #fff; font-size: 13px; line-height: 1.35">
+<span class="badge b-new">Anki</span><span style="min-width: 0">Synced <b>[date, time]</b> · <b>[N]</b> new · reviewed cards only</span>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Library" sees="your filters · {{ countTxt }}" recent="Searched the library · Switched views" looks="Library · Past answers · Reviews · XP" placeholder="Which verbs have I only heard?" suggest="Which verbs have I only heard? | What’s my weakest skill? | Where did my XP come from this week?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startView":{"editor":"enum","options":["list","grid"],"default":"list"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const band = p => p >= 80 ? 'band-hi' : p >= 50 ? 'band-mid' : 'band-lo';
+    const mk = (skill, a) => {
+      const p = a[0], est = !!a[1], sub = a[2];
+      if (p == null) return { p: null, pct: '—', w: 'width: 0%', sub: sub, band: 'band-nm', cls: 'mt band-nm', label: skill + ': not measured. ' + sub };
+      const b = band(p) + (est ? ' band-est' : '');
+      return { p: p, pct: p + '%', w: 'width: ' + p + '%', sub: sub, band: b, cls: 'mt ' + b, label: skill + ': ' + p + '%' + (est ? ' (estimate)' : '') + '. ' + sub };
+    };
+    const N = [null, 0, 'No attempts yet'];
+    const raw = [
+      ['huan', '还', 'huán', 'return something', 'verb', ['everyday', 'this week'], 'Anki', [84, 0, '2 answers · steady'], [31, 0, 'Missed · comes back soon'], [null, 0, 'Used once with help'], 130, 'library-entry-d.dc.html'],
+      ['hai', '还', 'hái', 'still, yet', 'adverb', ['everyday'], 'Added by you', [62, 1, 'Estimate · 3 starting credits'], [null, 0, 'Heard 5× · never tested'], [71, 1, '1 answer so far'], 35, 'library-entry-d.dc.html'],
+      ['ding', '订', 'dìng', 'to book, reserve', 'verb', ['travel'], 'Anki', [76, 0, '3 answers'], [68, 1, '1 answer so far'], N, 96],
+      ['zuo', '坐', 'zuò', 'to ride, take (a vehicle)', 'verb', ['travel'], 'Anki', [58, 1, 'Estimate · 4 starting credits'], [null, 0, 'Heard 2× · never tested'], N, 0],
+      ['yinhang', '银行', 'yínháng', 'bank', 'noun', ['money', 'travel'], 'Anki', [88, 0, '5 answers · steady'], [null, 0, 'Heard 2× · never tested'], N, 150],
+      ['zhang', '张', 'zhāng', 'for flat things (tickets, tables)', 'classifier', ['travel'], 'Anki', [70, 1, '1 answer so far'], N, [22, 1, 'Wrote 个 instead'], 24],
+      ['yibian', '一边…一边…', 'yìbiān… yìbiān…', 'doing two things at once', 'pattern', ['everyday'], 'Grammar', [91, 0, '3 answers · steady'], N, [40, 0, 'Needed a hint'], 105],
+      ['xing', '行', 'xíng / háng', 'No meaning chosen yet', 'unsorted', [], 'Anki', N, N, N, 0, '#', true],
+      ['jie', '借', 'jiè', 'to borrow, lend', 'verb', ['everyday'], 'Anki', [80, 0, '2 answers'], [35, 0, 'Mixed up with 还'], N, 70],
+      ['le', '了', 'le', 'change or completion', 'particle', ['everyday'], 'Grammar', [86, 0, '6 answers · steady'], [null, 0, 'Heard 9× · never tested'], [38, 0, 'Left it out twice'], 160],
+      ['ba', '把', 'bǎ', 'puts the object first', 'pattern', ['everyday'], 'Grammar', [79, 0, '2 answers'], N, [30, 0, 'Wrong word order'], 60],
+      ['piao', '票', 'piào', 'ticket', 'noun', ['travel'], 'Anki', [90, 0, '3 answers · steady'], [null, 0, 'Heard 1× · never tested'], N, 90],
+      ['jichang', '机场', 'jīchǎng', 'airport', 'noun', ['travel'], 'Anki', [87, 0, '2 answers'], [74, 1, '1 answer so far'], N, 100],
+      ['qian', '钱', 'qián', 'money', 'noun', ['money'], 'Anki', [66, 1, 'Estimate · 6 starting credits'], [82, 0, '2 answers'], [77, 1, '1 answer so far'], 130],
+      ['pianyi', '便宜', 'piányi', 'cheap', 'adjective', ['money'], 'Anki', [72, 1, '1 answer so far'], N, N, 40],
+      ['kuai', '快', 'kuài', 'fast; soon', 'adjective', ['everyday'], 'Anki', [55, 1, 'Estimate · 2 starting credits'], [null, 0, 'Heard 3× · never tested'], N, 0],
+      ['yijing', '已经', 'yǐjīng', 'already', 'adverb', ['everyday'], 'Anki', [93, 0, '3 answers · steady'], [85, 0, '2 answers'], [81, 0, '2 answers'], 210],
+      ['ben', '本', 'běn', 'for books', 'classifier', ['everyday'], 'Anki', [74, 1, '1 answer so far'], N, [69, 1, '1 answer so far'], 50]
+    ];
+    const E = raw.map(r => ({ id: r[0], h: r[1], py: r[2], m: r[3], role: r[4], g: r[5], src: r[6], R: mk('Reading', r[7]), L: mk('Listening', r[8]), W: mk('Writing', r[9]), xp: r[10], href: r[11] || '#', unresolved: !!r[12] }));
+    const weakest = e => { if (e.unresolved) return 999; const ps = [e.R.p, e.L.p, e.W.p].filter(p => p != null); return ps.length ? Math.min.apply(null, ps) : 50; };
+    E.sort((a, b) => weakest(a) - weakest(b));
+    const s = this.state || {};
+    const q = (s.q || '').trim().toLowerCase();
+    const gap = s.gap || 'all', rs = s.roles || [], gs = s.groups || [];
+    const GAPS = [['all', 'All'], ['weak', 'Under 50%'], ['nowrite', 'Writing not measured'], ['ear', 'Read, not heard']];
+    const ROLES = ['verb', 'noun', 'adjective', 'adverb', 'classifier', 'particle', 'pattern'];
+    const GROUPS = ['travel', 'money', 'everyday', 'this week'];
+    const view = s.view || this.props.startView || 'list';
+    const LIST_MAX = 8;
+    const gapOk = e => gap === 'all' ? true : e.unresolved ? false : gap === 'weak' ? [e.R, e.L, e.W].some(x => x.p != null && x.p < 50) : gap === 'nowrite' ? e.W.p == null : (e.R.p != null && e.R.p >= 50 && e.L.p == null);
+    const hit = E.filter(e => (!q || (e.h + ' ' + e.py + ' ' + e.m).toLowerCase().indexOf(q) >= 0) && gapOk(e) && (!rs.length || rs.indexOf(e.role) >= 0) && (!gs.length || gs.some(g => e.g.indexOf(g) >= 0)));
+    const relax = [];
+    if (q) relax.push({ t: s.q, drop: () => this.setState({ q: '' }) });
+    if (gap !== 'all') relax.push({ t: GAPS.filter(x => x[0] === gap)[0][1], drop: () => this.setState({ gap: 'all' }) });
+    rs.forEach(r => relax.push({ t: r, drop: () => this.setState({ roles: rs.filter(x => x !== r) }) }));
+    gs.forEach(g => relax.push({ t: g, drop: () => this.setState({ groups: gs.filter(x => x !== g) }) }));
+    const xpOf = e => ({ xpTxt: e.unresolved ? '—' : e.xp + ' XP', xpLabel: e.xp + ' XP earned from rounds that tested this meaning' });
+    return {
+      adding: !!s.adding,
+      addLabel: s.adding ? 'Close' : 'Add to library',
+      toggleAdd: () => this.setState({ adding: !s.adding }),
+      search: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
+      gaps: GAPS.map(x => ({ t: x[1], on: gap === x[0], cls: gap === x[0] ? 'on' : '', pick: () => this.setState({ gap: x[0] }) })),
+      roles: ROLES.map(r => { const on = rs.indexOf(r) >= 0; return { t: r, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ roles: on ? rs.filter(x => x !== r) : rs.concat([r]) }) }; }),
+      groups: GROUPS.map(g => { const on = gs.indexOf(g) >= 0; return { t: g, on: on, cls: on ? 'chipbtn on' : 'chipbtn', toggle: () => this.setState({ groups: on ? gs.filter(x => x !== g) : gs.concat([g]) }) }; }),
+      countTxt: hit.length === 1 ? '1 use' : hit.length + ' uses',
+      views: [['list', 'List'], ['grid', 'Grid']].map(x => ({ t: x[1], on: view === x[0], cls: view === x[0] ? 'on' : '', pick: () => this.setState({ view: x[0] }) })),
+      showGrid: view === 'grid' && hit.length > 0, showList: view === 'list' && hit.length > 0,
+      hasMore: !s.all && hit.length > LIST_MAX, moreTxt: 'Show all ' + hit.length, showAll: () => this.setState({ all: true }),
+      tiles: hit.map(e => Object.assign(xpOf(e), { h: e.h, py: e.py, m: e.m, href: e.href, R: e.R, L: e.L, W: e.W,
+        xpCls: e.xp ? 'txp' : 'txp zero',
+        cls: e.unresolved ? 'tile unres' : e.id === 'huan' ? 'tile open' : 'tile',
+        gCls: e.h.length > 2 ? 'tg long' : 'tg',
+        resolved: !e.unresolved, unresolved: !!e.unresolved,
+        label: e.unresolved ? e.h + ', meaning not chosen yet' : e.h + ' ' + e.py + ', ' + e.m + '. ' + e.R.label + ' ' + e.L.label + ' ' + e.W.label + ' ' + e.xp + ' XP earned.' })),
+      hasRows: hit.length > 0, noRows: hit.length === 0, relax: relax,
+      rows: (s.all ? hit : hit.slice(0, LIST_MAX)).map(e => Object.assign(xpOf(e), { h: e.h, py: e.py, m: e.m, role: e.role, R: e.R, L: e.L, W: e.W, href: e.href,
+        xpCls: e.xp ? 'xpchip' : 'xpchip zero',
+        meta: e.src + (e.g.length ? ' · ' + e.g.join(', ') : ''),
+        whoCls: e.h.length > 2 ? 'who long' : 'who',
+        rowCls: e.id === 'huan' ? 'librow open' : 'librow',
+        stickerCls: e.h.length > 1 ? 'sticker wide' : 'sticker',
+        resolved: !e.unresolved, unresolved: !!e.unresolved,
+        openLabel: 'Open ' + e.h + ' ' + e.py }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usage report — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a class="on" aria-current="page" href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Usage report · owner only</span><h1 class="title" style="font-size: 38px">Where practice flows.</h1></div><div class="row"><div class="seg" role="group" aria-label="Reporting window"><sc-for list="{{ wins }}" as="w" hint-placeholder-count="4"><button class="{{ w.cls }}" type="button" onClick="{{ w.pick }}">{{ w.t }}</button></sc-for></div><button class="btn sm" type="button">Export JSON</button></div></div>
+
+<div class="grid g4" style="gap: 16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4"><section class="card" style="padding: 20px; gap: 6px"><span class="lbl">{{ k.l }}</span><span class="num" style="font-size: 40px">{{ k.v }}</span><span class="small muted">{{ k.s }}</span></section></sc-for>
+</div>
+<div class="grid g21" style="gap: 20px">
+<section class="card" style="padding: 22px; gap: 12px">
+<div class="row between"><h2 class="h3">Pages</h2><span class="small muted">Now tracks every route, including the new ones</span></div>
+<div class="libhead" style="grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr))"><span>Page</span><span>Views</span><span>Answers</span><span>Time on page</span><span>Errors</span></div>
+<sc-for list="{{ pages }}" as="p" hint-placeholder-count="10"><div class="librow" style="grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); padding: 8px 16px; box-shadow: none"><span><b>{{ p.r }}</b> <span class="{{ p.nb }}">{{ p.n }}</span></span><span>{{ p.v }}</span><span>{{ p.a }}</span><span>{{ p.t }}</span><span>{{ p.e }}</span></div></sc-for>
+</section>
+<div class="stack" style="gap: 20px">
+<section class="card" style="padding: 22px; gap: 12px">
+<h2 class="h3">API requests</h2>
+<ul class="list">
+<li><span class="grow">POST /exercises</span><b>1.9 s</b><span class="badge b-ok">0.4% err</span></li>
+<li><span class="grow">POST /exercises/{id}/attempts</span><b>2.6 s</b><span class="badge b-ok">0.2% err</span></li>
+<li><span class="grow">GET /xp</span><b>120 ms</b><span class="badge b-ok">0%</span></li>
+<li><span class="grow">GET /library</span><b>210 ms</b><span class="badge b-ok">0%</span></li>
+<li><span class="grow">Assistant lookups</span><b>640 ms</b><span class="badge b-warn">2.1% err</span></li>
+</ul>
+</section>
+<section class="card" style="padding: 22px; gap: 12px">
+<h2 class="h3">Browser performance</h2>
+<dl class="dl small" style="grid-template-columns: minmax(0, 1fr) auto"><dt>Largest paint (p75)</dt><dd><b>1.4 s</b></dd><dt>Input delay (p75)</dt><dd><b>90 ms</b></dd><dt>Layout shift</dt><dd><b>0.01</b></dd></dl>
+</section>
+</div>
+</div>
+<section class="card" style="padding: 22px; gap: 12px">
+<div class="row between"><h2 class="h3">Layouts and plans</h2><span class="small muted">Compare the new Workbench (feature flag) with the current layout</span></div>
+<div class="grid g3" style="gap: 12px">
+<div class="ev big inf"><b>Workbench + XP (flag on)</b><strong>Plans finished 78%</strong><span>Median session 14 min</span></div>
+<div class="ev big seen"><b>Current layout</b><strong>Plans finished 61%</strong><span>Median session 11 min</span></div>
+<div class="ev big ok"><b>Assistant</b><strong>Opened in 23% of sessions</strong><span>Most asked on Translate</span></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Usage report" sees="page and API usage · this window" recent="Changed the window to 7 days" looks="Usage events" placeholder="Which page has the most errors?" suggest="Which page has the most errors? | Is the Workbench layout doing better? | What got slower this week?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const W = ['24 hours', '7 days', '30 days', '90 days'], wi = s.w == null ? 1 : s.w, f = [0.15, 1, 4.2, 12][wi];
+    const P = [['/today', 142, 0, '1 m', 0, 'New'], ['/practice', 96, 410, '13 m', 1, ''], ['/review', 58, 160, '7 m', 0, 'New'], ['/exercises', 41, 120, '9 m', 0, 'New'], ['/grammar', 37, 150, '6 m', 0, ''], ['/library', 33, 0, '4 m', 0, 'New'], ['/games', 22, 90, '5 m', 2, ''], ['/study', 18, 0, '8 m', 0, ''], ['/progress', 16, 0, '1 m', 0, ''], ['/roadmap', 9, 0, '2 m', 0, '']];
+    const n = v => Math.round(v * f).toLocaleString('en');
+    return {
+      wins: W.map((t, i) => ({ t: t, cls: i === wi ? 'on' : '', pick: () => this.setState({ w: i }) })),
+      kpis: [['Sessions', n(58), 'signed-in sessions'], ['Answers', n(930), 'original answers'], ['XP earned', n(9400), 'all tracks'], ['Errors', n(4), 'pages + API']].map(k => ({ l: k[0], v: k[1], s: k[2] })),
+      pages: P.map(p => ({ r: p[0], v: n(p[1]), a: n(p[2]), t: p[3], e: n(p[4]), n: p[5], nb: p[5] ? 'badge b-new' : '' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

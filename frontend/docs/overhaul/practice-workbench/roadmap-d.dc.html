@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roadmap · then and now — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a class="on" aria-current="page" href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Roadmap · compare an earlier answer with a later one</span><h1 class="title" style="font-size: 38px">Look how far it’s come.</h1></div><div class="row"><div class="seg" role="group" aria-label="Show"><button class="on" type="button">Improved</button><button type="button">Still shaky</button><button type="button">All</button></div></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 24px; gap: 16px">
+<div class="row between"><div class="row"><span class="badge b-info">{{ cur.mode }}</span><span class="badge b-ok">{{ cur.delta }}</span></div><span class="small muted">{{ cur.gap }}</span></div>
+<p class="hz" lang="zh-Hans" style="font-size: 30px; font-weight: 500; color: #1B1F3B">{{ cur.zh }}</p>
+<div class="cmp">
+<div style="background: #FFE3A1"><span class="lbl">Then · {{ cur.d1 }} · scored {{ cur.s1 }}</span><span style="font-weight: 600">{{ cur.a1 }}</span><span class="small muted">{{ cur.n1 }}</span></div>
+<div style="background: #C9F3E7"><span class="lbl">Now · {{ cur.d2 }} · scored {{ cur.s2 }}</span><span style="font-weight: 600">{{ cur.a2 }}</span><span class="small muted">{{ cur.n2 }}</span></div>
+</div>
+<div class="toast" style="background: #FFF7DB"><b>What changed</b><span class="grow">{{ cur.why }}</span><span class="xpchip">Then and now · +10</span></div>
+<div class="actionbar"><button class="btn sm" type="button">Open in library</button><div class="row"><button class="btn sm" type="button">Fresh prompt on this</button><button class="btn sm blue" type="button">Try the exact sentence again</button></div></div>
+</section>
+<section class="card" style="padding: 24px; gap: 14px">
+<div class="row between"><h2 class="h3">Your path through familiar exercises</h2><span class="small muted">Full history, not just the last 100 answers</span></div>
+<div class="path" aria-label="Path"><sc-for list="{{ nodes }}" as="n" hint-placeholder-count="8"><span class="node {{ n.cls }}" title="{{ n.t }}">{{ n.s }}</span><span class="link {{ n.l }}"></span></sc-for></div>
+<p class="small muted">Each stop is a sentence you met more than once. Green: it came back stronger. Yellow: you are here.</p>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Answered more than once</h2><span class="badge b-info">23</span></div>
+<ul class="list">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+<li style="background: {{ it.bg }}; cursor: pointer" onClick="{{ it.pick }}"><span class="grow hz" lang="zh-Hans" style="min-width: 120px">{{ it.zh }}</span><span class="small" style="font-weight: 700">{{ it.s1 }} → {{ it.s2 }}</span></li>
+</sc-for>
+</ul>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Came back stronger</h2>
+<p class="small">A later answer scored higher than an earlier one, at least 7 days apart.</p>
+<span class="mbar"><i style="width: 60%; background: #19C39A"></i></span><span class="small"><b>3 of 5</b> toward the badge</span>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Roadmap" sees="two answers to the same sentence · scores" recent="Opened a then-and-now comparison" looks="Past answers · Library · Reviews" placeholder="What did I learn between these two?" suggest="What did I learn between these two? | Which sentences am I still shaky on? | Give me a fresh sentence with 觉得" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const I = [
+      { zh: '他们觉得在学校听音乐很有意思。', mode: 'Mandarin → English', s1: 60, s2: 100, d1: '24 Nov', d2: '3 Dec', a1: 'They feel school music is interesting.', a2: 'They think listening to music at school is interesting.', n1: 'Read 在学校听音乐 as “school music”.', n2: 'Activity read correctly.', why: 'You now read 在学校听音乐 as one activity: listening to music at school.' },
+      { zh: '我把书放在桌子上了。', mode: 'English → Mandarin', s1: 40, s2: 90, d1: '18 Nov', d2: '2 Dec', a1: '我放书在桌子上。', a2: '我把书放在桌子上了。', n1: 'Word order, no 把.', n2: 'Used 把 with the right order.', why: 'You started using 把 to put the object before the verb.' },
+      { zh: '明天我们一起去公园散步吧。', mode: 'Hear Mandarin → English', s1: 55, s2: 85, d1: '20 Nov', d2: '30 Nov', a1: 'Tomorrow we go to the park.', a2: 'Let’s go for a walk in the park together tomorrow.', n1: 'Missed 散步 and 吧.', n2: 'Only “together” slightly late.', why: 'You now catch 散步 by ear and hear 吧 as a suggestion.' },
+      { zh: '我还没吃饭呢。', mode: 'Mandarin → English', s1: 30, s2: 100, d1: '10 Nov', d2: '28 Nov', a1: 'I return to eat.', a2: 'I haven’t eaten yet.', n1: 'Read 还 as huán.', n2: 'Read 还没 as “not yet”.', why: '还没 now reads as “not yet” (hái), not “return”.' },
+      { zh: '虽然下雨，但是我们还是去了。', mode: 'English → Mandarin', s1: 50, s2: 70, d1: '25 Nov', d2: '4 Dec', a1: '下雨，我们去了。', a2: '虽然下雨，我们还是去了。', n1: 'No contrast words.', n2: 'Dropped 但是; still natural.', why: 'You now add the 虽然 contrast; 但是 is the next step.' }
+    ];
+    const ci = s.i == null ? 0 : s.i, c = I[ci];
+    return {
+      cur: Object.assign({}, c, { delta: '+' + (c.s2 - c.s1) + ' points', gap: c.d1 + ' → ' + c.d2 }),
+      items: I.map((it, i) => ({ zh: it.zh, s1: it.s1, s2: it.s2, bg: i === ci ? '#DCE3FF' : '#fff', pick: () => this.setState({ i: i }) })),
+      nodes: [[60, 'done'], [40, 'done'], [55, 'done'], [30, 'done'], [50, 'now'], ['', 'lock'], ['', 'lock'], ['', 'lock']].map((n, i, a) => ({ s: n[0] === '' ? '?' : n[0], cls: n[1], t: n[1], l: i === a.length - 1 ? '' : (n[1] === 'lock' ? 'dash' : '') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

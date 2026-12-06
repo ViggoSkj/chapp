@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review inbox — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a class="on" aria-current="page" href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Review inbox · one place for everything that comes back</span><h1 class="title" style="font-size: 38px">Fix it while it’s fresh.</h1></div><div class="row"><button class="btn sm" type="button">Mix them for me</button></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 26px; gap: 16px; background: #FFF7DB">
+<div class="row between"><div class="row"><span class="badge {{ cur.kb }}">{{ cur.kind }}</span><span class="badge b-new">{{ cur.src }}</span></div><span class="small muted">{{ cur.when }}</span></div>
+<p class="{{ cur.zcls }}" lang="zh-Hans" style="font-size: 32px; font-weight: 500; color: #1B1F3B">{{ cur.zh }}</p>
+<div class="grid g2" style="gap: 12px">
+<div class="ev big seen"><b>Last time</b><strong>{{ cur.last }}</strong><span>{{ cur.lastNote }}</span></div>
+<div class="ev big inf"><b>Why it’s here</b><strong>{{ cur.reason }}</strong><span>{{ cur.reasonNote }}</span></div>
+</div>
+<div class="stack" style="gap: 10px">
+<sc-for list="{{ cur.acts }}" as="a" hint-placeholder-count="2">
+<button class="opt" type="button" style="justify-content: space-between"><span class="stack" style="gap: 2px"><span>{{ a.t }}</span><span class="small muted" style="font-weight: 500">{{ a.d }}</span></span><span class="xpchip {{ a.z }}">{{ a.xp }}</span></button>
+</sc-for>
+</div>
+<p class="small muted">Normal XP for the exercise is added on top. A fresh prompt pays more than an exact retry because it shows you can use it, not just remember the sentence.</p>
+</section>
+<section class="card" style="padding: 22px; gap: 14px">
+<div class="row between"><div class="seg" role="group" aria-label="Filter"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" type="button" onClick="{{ t.pick }}">{{ t.t }}</button></sc-for></div><span class="small muted">Sorted by what helps most today</span></div>
+<ul class="list">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+<li style="background: {{ r.bg }}; cursor: pointer" onClick="{{ r.pick }}"><span class="{{ r.zcls }}" lang="zh-Hans" style="font-size: 20px; min-width: 210px; flex: 1">{{ r.zh }}</span><span class="badge {{ r.kb }}">{{ r.kind }}</span><span class="small muted" style="min-width: 140px">{{ r.tag }}</span><span class="xpchip {{ r.z }}">{{ r.xp }}</span></li>
+</sc-for>
+</ul>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<h2 class="h3">Coming up</h2>
+<div class="cols thin" style="height: 90px" role="img" aria-label="Reviews per day"><i class="hi" style="height: 90%"></i><i style="height: 45%"></i><i style="height: 30%"></i><i style="height: 60%"></i><i style="height: 20%"></i><i style="height: 35%"></i><i style="height: 15%"></i></div>
+<div class="axis" style="gap: 5px; font-size: 11px"><span>Today</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span></div>
+<p class="small muted">Due dates come from FSRS for Chapp’s own items: patterns, measure words and missed details. Words stay in Anki.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">What your reasons asked for</h2>
+<ul class="list">
+<li><span class="grow">Forgot a character</span><b>3</b></li>
+<li><span class="grow">Didn’t catch the sound</span><b>2</b></li>
+<li><span class="grow">Word order / grammar</span><b>1</b></li>
+</ul>
+<span class="small muted">“Forgot a character” brings back that character; “Didn’t catch the sound” brings slower audio.</span>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Never lost</h2>
+<p class="small">Missed items stay here until fixed or dismissed, however many answers you give in between.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Review inbox" sees="9 items · selected item · reasons" recent="Opened the Review inbox" looks="Reviews · Past answers · Library · XP" placeholder="Which of these should I do first?" suggest="Which of these should I do first? | Why does 我把书… only give +5? | Explain 里 vs 离" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const I = [
+      { zh: '他们觉得在学校听音乐很有意思。', kind: 'Missed', kb: 'b-bad', src: 'Translate · read', when: 'Missed 24 Nov · 11 days ago', last: 'Scored 60', lastNote: '“They feel school music is interesting.”', reason: 'Mixed up similar words', reasonNote: 'Your note: read 在学校听音乐 as “school music”', tag: 'Mixed up similar words', xp: '+25 fix', f: 'miss', acts: [['Exact retry', 'Same sentence, answer again', '+25 fix'], ['Fresh prompt on 在…听音乐', 'A new sentence that needs the same reading', '+30 fix']] },
+      { zh: '我把书放在桌子上了。', kind: 'Missed', kb: 'b-bad', src: 'Translate · write', when: 'Missed yesterday 18:10 · 16 h ago', last: 'Scored 40', lastNote: '我放书在桌子上。', reason: 'Word order / grammar', reasonNote: 'Linked to the 把 pattern', tag: 'Fix bonus in 4 h', xp: '+5 now', f: 'miss', acts: [['Exact retry now', 'You saw the answer recently, so only +5', '+5'], ['Wait 4 h for the full fix bonus', 'Retry after 20 h for +25', '+25 later']] },
+      { zh: '还 · huán · return', kind: 'Missed detail', kb: 'b-info', src: 'From your note', when: 'Noted 3 Dec', last: 'Reading · 35%', lastNote: '“I understood everything except 还”', reason: 'Self-reported reading difficulty', reasonNote: 'Linked by you to 还 · huán', tag: 'Forgot a character', xp: '+30 fix', f: 'detail', acts: [['Fresh sentence that needs “return”', 'Reading, Translate Mandarin → English', '+30 fix'], ['Practice this use', 'Short set: reading, listening or writing', 'normal XP']] },
+      { zh: '里 lǐ · 离 lí', kind: 'Missed detail', kb: 'b-info', src: 'Listening confusion', when: 'Heard as 里 twice', last: 'Listening · 28%', lastNote: '离学校很近 heard as “inside school”', reason: 'Didn’t catch the sound', reasonNote: 'Slower audio, one contrast at a time', tag: 'Didn’t catch the sound', xp: '+30 fix', f: 'detail', acts: [['Slow listening contrast', 'Hear one, pick 里 or 离, then a sentence', '+30 fix'], ['Exact retry', 'Same audio again', '+25 fix']] },
+      { zh: '一边…一边…', kind: 'Due', kb: 'b-ok', src: 'Grammar pattern · Learned', when: 'Due today', last: 'Kept once', lastNote: '2nd spaced review', reason: 'Spaced review', reasonNote: 'Answer right to keep it', tag: 'Keep a pattern', xp: '+75 kept', f: 'due', acts: [['Write a reply using 一边…一边…', 'Meaning and grammar scored separately', '+75 kept'], ['Choose the correct form', 'Quicker, recognition only', '+15']] },
+      { zh: '条 · measure word', kind: 'Due', kb: 'b-ok', src: 'Measure words', when: 'Due today', last: 'Right 3 times', lastNote: '一条路 · 一条鱼', reason: 'Spaced review', reasonNote: 'Interval grows each time', tag: 'Due today', xp: '+15', f: 'due', acts: [['Fill the blank', 'Pick the classifier in context', '+15']] },
+      { zh: '我还没吃饭呢。', kind: 'Due', kb: 'b-ok', src: 'Translate · listen', when: 'Due today', last: 'Scored 100', lastNote: 'Fixed on 28 Nov', reason: 'Check it stuck', reasonNote: 'Fixed items return once more', tag: 'Due today', xp: '+15', f: 'due', acts: [['Hear it and translate', 'Mandarin audio → English', '+15']] }
+    ];
+    const f = s.f || 'all', sel = s.sel == null ? 0 : s.sel;
+    const T = [['all', 'All 9'], ['miss', 'Missed 4'], ['detail', 'Missed detail 2'], ['due', 'Due 3']];
+    const cur = I[sel];
+    const zc = z => /[a-z]/.test(z) && !/[一-鿿]{4}/.test(z) ? 'hz' : 'hz';
+    return {
+      tabs: T.map(t => ({ t: t[1], cls: t[0] === f ? 'on' : '', pick: () => this.setState({ f: t[0] }) })),
+      rows: I.map((it, i) => ({ it: it, i: i })).filter(x => f === 'all' || x.it.f === f).map(x => ({ zh: x.it.zh, zcls: zc(x.it.zh), kind: x.it.kind, kb: x.it.kb, tag: x.it.tag, xp: x.it.xp, z: '', bg: x.i === sel ? '#DCE3FF' : '#fff', pick: () => this.setState({ sel: x.i }) })),
+      cur: Object.assign({}, cur, { zcls: 'hz', acts: cur.acts.map(a => ({ t: a[0], d: a[1], xp: a[2], z: a[2] === 'normal XP' ? 'zero' : '' })) })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rewrite a sentence — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a class="on" aria-current="page" href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Exercise 7 · Rewrite a sentence</span><h1 class="title" style="font-size: 38px">Change just one thing.</h1></div><div class="row"><div class="seg" role="group" aria-label="Variant"><sc-for list="{{ vars }}" as="v" hint-placeholder-count="3"><button class="{{ v.cls }}" type="button" onClick="{{ v.pick }}">{{ v.t }}</button></sc-for></div></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 28px; gap: 18px">
+<sc-if value="{{ repair }}" hint-placeholder-val="{{ false }}"><div class="toast" style="background: #FFF7DB"><span class="badge b-warn">From your answer · 18 Nov · scored 40</span><span class="grow">You wrote this when translating “I put the book on the table.”</span></div></sc-if>
+<div class="cmp" style="grid-template-columns: minmax(0, 1fr)"><div style="background: #fff"><span class="lbl">Starter</span><span class="hz" lang="zh-Hans" style="font-size: 28px">{{ starter }}</span></div></div>
+<div class="row" style="flex-wrap: nowrap"><span class="sticker" style="width: 48px; height: 48px; font-size: 22px; background: #FFC531; font-family: Rubik">!</span><b style="font-size: 19px">{{ instr }}</b></div>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}">
+<label class="field">Edit the sentence<input lang="zh-Hans" value="{{ draft }}" style="font-family: 'Noto Sans SC', Rubik, sans-serif; font-size: 26px"></label>
+<div class="actionbar"><button class="btn ghost" type="button">Don’t know</button><button class="btn blue" type="button" onClick="{{ check }}">Check</button></div>
+</sc-if>
+<sc-if value="{{ after }}" hint-placeholder-val="{{ false }}">
+<div class="stack" style="gap: 6px"><span class="lbl">What you changed</span><p class="hz" lang="zh-Hans" style="font-size: 28px; color: #1B1F3B">{{ diffA }}<mark style="background: #C9F3E7; border-radius: 6px; padding: 0 4px; box-shadow: inset 0 -3px 0 #19C39A">{{ diffB }}</mark>{{ diffC }}</p></div>
+<div class="grid g2" style="gap: 12px"><div class="ev big ok"><b>Instruction</b><strong>Met</strong><span>+10</span></div><div class="ev big ok"><b>Mandarin</b><strong>Correct and natural</strong><span>+15</span></div></div>
+<div class="xpgain"><span class="float" aria-hidden="true">+{{ total }}</span><span class="xp">+{{ total }} XP</span><span class="grow" style="font-weight: 600">{{ why }}</span></div>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Try another</button><button class="btn yel" type="button">Next question →</button></div>
+</sc-if>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Characters</h2><sc-if value="{{ before }}" hint-placeholder-val="{{ true }}"><span class="badge b-new">Locked until you answer</span></sc-if></div>
+<p class="small">Answer first, then tap any character to see its pinyin and meaning and hear it.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Scoring</h2>
+<ul class="list"><li><span class="grow">Instruction met</span><span class="xpchip">10</span></li><li><span class="grow">Correct Mandarin</span><span class="xpchip">15</span></li><li><span class="grow">Repairs your own earlier wording</span><span class="xpchip">+10</span></li></ul>
+<p class="small muted">The starter is given, so the base is lower than a fresh translation. Repairs go to the Revisit track.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Rewrite a sentence" sees="starter · instruction · {{ ctx }}" recent="Started a Rewrite round" looks="Past answers · Grammar · Library" placeholder="Where does 吗 go?" suggest="Where does the question word go? | Why was my old answer wrong? | Give me another to repair" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const v = s.v || 0, done = s.step === 2;
+    const V = [
+      { starter: '他昨天去了北京。', instr: 'Change one fact: he went to Shanghai, not Beijing.', draft: '他昨天去了上海。', d: ['他昨天去了', '上海', '。'], xp: 25, why: '10 + 15 Writing' },
+      { starter: '他昨天去了北京。', instr: 'Make it a question about when he went.', draft: '他什么时候去了北京？', d: ['他', '什么时候', '去了北京？'], xp: 25, why: '10 + 15 Writing' },
+      { starter: '我放书在桌子上。', instr: 'Repair it: use 把 so the word order is right.', draft: '我把书放在桌子上了。', d: ['我', '把书放', '在桌子上了。'], xp: 35, why: '10 + 15 Writing + 10 Revisit for repairing your own wording' }
+    ][v];
+    return {
+      vars: ["Change a fact","Make a question","Repair my mistake"].map((t, i) => ({ t: t, cls: i === (s.v || 0) ? 'on' : '', pick: () => this.setState({ v: i, step: 0, pick: null, why: [] }) })),
+      repair: v === 2, starter: V.starter, instr: V.instr, draft: V.draft,
+      before: !done, after: done, check: () => this.setState({ step: 2 }), reset: () => this.setState({ step: 0 }),
+      diffA: V.d[0], diffB: V.d[1], diffC: V.d[2], total: String(V.xp), why: V.why,
+      ctx: done ? 'your edit and grade' : 'your draft'
+    };
+  }
+}
+</script>
+</body>
+</html>

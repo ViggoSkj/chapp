@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Write a reply — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a class="on" aria-current="page" href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Exercise 6 · Write a reply</span><h1 class="title" style="font-size: 38px">Say it your own way.</h1></div><div class="row"><div class="seg" role="group" aria-label="Variant"><sc-for list="{{ vars }}" as="v" hint-placeholder-count="3"><button class="{{ v.cls }}" type="button" onClick="{{ v.pick }}">{{ v.t }}</button></sc-for></div></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 28px; gap: 18px">
+<div class="row between"><div class="row"><span class="badge b-info">{{ vname }}</span><sc-if value="{{ named }}" hint-placeholder-val="{{ true }}"><span class="badge b-warn">Use 虽然…但是…</span></sc-if></div><span class="small muted">Meaning and grammar are checked separately</span></div>
+<div class="cmp" style="grid-template-columns: minmax(0, 1fr)"><div style="background: #FFF7DB"><span class="lbl">Situation</span><span style="font-weight: 600; font-size: 19px">{{ sit }}</span></div></div>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div class="toast" style="background: #DCE3FF"><b>Hint</b><span class="grow">虽然 + the problem, 但是 + what you’ll still do. XP for this round is halved.</span></div></sc-if>
+<sc-if value="{{ before }}" hint-placeholder-val="{{ true }}">
+<label class="field">Your reply in Mandarin<textarea lang="zh-Hans" style="font-family: 'Noto Sans SC', Rubik, sans-serif; font-size: 22px">虽然我很忙，但是我晚上可以跟你吃饭。</textarea></label>
+<div class="actionbar"><div class="row"><button class="btn ghost" type="button">Don’t know</button><button class="btn sm" type="button" onClick="{{ hintOn }}">Hint (×0.5)</button><button class="btn sm" type="button">Show me an example (0 XP)</button></div><button class="btn blue" type="button" onClick="{{ check }}">Check reply</button></div>
+</sc-if>
+<sc-if value="{{ after }}" hint-placeholder-val="{{ false }}">
+<div class="grid g2" style="gap: 12px">
+<div class="ev big ok"><b>Meaning · Writing</b><strong>Clear and natural</strong><span>+{{ m }} XP</span></div>
+<div class="ev big ok"><b>Grammar · 虽然…但是…</b><strong>Used correctly</strong><span>+{{ g }} XP</span></div>
+</div>
+<div class="cmp"><div style="background: #FFE3A1"><span class="lbl">You wrote</span><span class="hz" style="font-size: 20px">虽然我很忙，但是我晚上可以跟你吃饭。</span></div><div style="background: #C9F3E7"><span class="lbl">Also natural</span><span class="hz" style="font-size: 20px">虽然我今天很忙，但是晚上可以一起吃饭。</span></div></div>
+<div class="xpgain"><span class="float" aria-hidden="true">+{{ total }}</span><span class="xp">+{{ total }} XP</span><span class="grow" style="font-weight: 600">{{ why }}</span></div>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Write another</button><button class="btn yel" type="button">Next question →</button></div>
+</sc-if>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Characters</h2><sc-if value="{{ before }}" hint-placeholder-val="{{ true }}"><span class="badge b-new">Locked until you answer</span></sc-if></div>
+<p class="small">Answer first, then tap any character to see its pinyin and meaning and hear it.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Scoring</h2>
+<ul class="list"><li><span class="grow">Named pattern: meaning</span><span class="xpchip">15</span></li><li><span class="grow">Named pattern: grammar</span><span class="xpchip">20</span></li><li><span class="grow">Combine two facts: grammar</span><span class="xpchip">15</span></li><li><span class="grow">Mixed review: both right</span><span class="xpchip">+10</span></li><li><span class="grow">Hint used</span><span class="xpchip">× 0.5</span></li><li><span class="grow">Show me an example</span><span class="xpchip zero">0</span></li></ul>
+<p class="small muted">Meaning goes to Writing, grammar to Grammar.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px"><h2 class="h3">虽然…但是…</h2><span class="badge b-ok" style="align-self: flex-start">Learned · 2 of 3 answers</span><p class="small">One more independent answer tomorrow and it becomes Learned: <b>+50</b>.</p></section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Write a reply" sees="situation · {{ ctx }}" recent="Started a Write a reply round" looks="Grammar · Past answers · Library" placeholder="Can I drop 但是?" suggest="Can I drop 但是? | How do I say “tonight”? | Show me my past 虽然 answers" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const v = s.v || 0, done = s.step === 2, hint = !!s.hint;
+    const SIT = ['Your friend asks you to dinner tonight. You’re busy, but you still want to go. Reply using 虽然…但是….', 'Combine: you’re busy today · you can eat together tonight. Write one sentence.', 'Your friend asks you to dinner tonight. You’re busy, but you still want to go. Pick the construction yourself.'];
+    const base = v === 1 ? [15, 15] : [15, 20], f = hint ? 0.5 : 1, bonus = v === 2 ? 10 : 0;
+    const m = Math.round(base[0] * f), g = Math.round(base[1] * f);
+    return {
+      vars: ["Named pattern","Combine two facts","Mixed review"].map((t, i) => ({ t: t, cls: i === (s.v || 0) ? 'on' : '', pick: () => this.setState({ v: i, step: 0, pick: null, why: [] }) })),
+      vname: ['Named pattern', 'Combine two facts', 'Mixed review · target hidden'][v], named: v === 0, sit: SIT[v],
+      hint: hint, hintOn: () => this.setState({ hint: true }),
+      before: !done, after: done, check: () => this.setState({ step: 2 }), reset: () => this.setState({ step: 0, hint: false }),
+      m: String(m), g: String(g), total: String(m + g + bonus),
+      why: m + ' Writing + ' + g + ' Grammar' + (bonus ? ' + 10 for choosing it yourself' : '') + (hint ? ' · halved for the hint' : ''),
+      ctx: done ? 'your reply and both grades' : 'your draft'
+    };
+  }
+}
+</script>
+</body>
+</html>

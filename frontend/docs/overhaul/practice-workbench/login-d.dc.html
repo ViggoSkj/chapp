@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in — Playground</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app" style="align-items: center; justify-content: center; padding: 40px 20px; background: #EEF1FF">
+<div class="stack" style="gap: 24px; width: 100%; max-width: 460px">
+<a class="logo" href="#" style="align-self: center"><span class="lmark">文</span>mando</a>
+<section class="card" style="padding: 32px; gap: 18px">
+<span class="eyebrow">Your Mandarin workspace</span>
+<h1 class="title" style="font-size: 38px">Welcome back.</h1>
+<p>Sign in with your Neuron username and password. Your answers, library and XP follow your login.</p>
+<sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><div class="toast" style="background: #FFD2DE" role="alert"><b>That didn’t work.</b><span>Check the username and password and try again.</span></div></sc-if>
+<label class="field">Username<input autocomplete="username"></label>
+<label class="field">Password<input type="password" autocomplete="current-password"></label>
+<button class="btn blue" type="button" onClick="{{ go }}">Sign in</button>
+<button class="btn ghost sm" type="button" onClick="{{ toggle }}">{{ errLbl }}</button>
+</section>
+<div class="row center" style="gap: 8px" aria-hidden="true"><span class="sticker" style="background: #FFC531; transform: rotate(-6deg)">学</span><span class="sticker" style="background: #19C39A; transform: rotate(4deg)">听</span><span class="sticker" style="background: #FF5C8A; transform: rotate(-3deg)">写</span><span class="sticker" style="background: #DCE3FF; transform: rotate(5deg)">说</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    return { err: !!s.err, errLbl: s.err ? 'Hide error state' : 'Show error state', toggle: () => this.setState({ err: !s.err }), go: () => this.setState({ err: true }) };
+  }
+}
+</script>
+</body>
+</html>

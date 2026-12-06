@@ -18,9 +18,9 @@
 <a class="logo" href="#"><span class="lmark">文</span>mando</a>
 <nav class="sbnav" aria-label="Main">
 <span class="sblbl">Practice</span>
-<a href="#">Daily Q&amp;A</a><a class="on" href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a>
-<span class="sblbl">Explore</span>
-<a href="#">Study workspace</a><a href="#">Vocabulary</a><a href="#">Progress</a><a href="#">Roadmap</a>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a class="on" aria-current="page" href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
 </nav>
 <section class="xpcard" aria-label="Your level">
 <div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
@@ -86,16 +86,12 @@
 <div class="row" style="flex-wrap: nowrap"><span class="sticker" style="width: 64px; height: 64px; font-size: 38px" lang="zh-Hans">{{ cur.h }}</span><div class="stack" style="gap: 2px"><span class="py" style="font-size: 18px">{{ cur.py }}</span><b>{{ cur.m }}</b></div></div>
 </sc-if>
 </section>
-<section class="ctx">
-<b>Companion can see</b>
-<span class="small">Order a mini-story · {{ ctx }}</span>
-<label class="field" style="font-size: 13px">Ask a question<input placeholder="What does 就 add here?"></label>
-</section>
 </aside>
 </div>
 </main>
 </div>
 </div>
+<dc-import name="companion" where="Order a mini-story" sees="{{ ctx }}" recent="Moved a card · Tried an order" looks="Past answers · Library · XP" placeholder="What does 就 add here?" suggest="Which words show the order? | What does 就 add here? | How much XP have I got today?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>

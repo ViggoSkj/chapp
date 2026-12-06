@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connections — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a class="on" aria-current="page" href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Connections · where your words come from</span><h1 class="title" style="font-size: 38px">Your connections.</h1></div><div class="row"></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 24px; gap: 16px">
+<div class="row between"><div class="row"><span class="sticker" style="background: #19C39A; font-family: Rubik">A</span><div class="stack" style="gap: 2px"><h2 class="h2">Anki vocabulary</h2><span class="small muted">Deck: Mandarin · reviewed cards only (-is:new -is:learn)</span></div></div><span class="badge {{ syncBadge }}">{{ syncState }}</span></div>
+<div class="grid g4" style="gap: 12px">
+<div class="ev big ok"><b>In practice</b><strong>1,284</strong><span>reviewed expressions</span></div>
+<div class="ev big inf"><b>Last sync</b><strong>+12 new</strong><span>today 07:52</span></div>
+<div class="ev big seen"><b>Lapsed</b><strong>3</strong><span>history kept, paused</span></div>
+<div class="ev big none"><b>Unresolved</b><strong>5</strong><span>meaning not picked yet</span></div>
+</div>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><div class="toast" style="background: #FFD2DE"><b>Anki didn’t answer.</b><span class="grow">Your library still uses this morning’s snapshot; nothing was removed.</span><button class="btn sm" type="button" onClick="{{ sync }}">Try again</button></div></sc-if>
+<sc-if value="{{ syncing }}" hint-placeholder-val="{{ false }}"><div class="stack" style="gap: 6px"><span class="lbl">Reading your deck…</span><div class="prog"><i style="width: 45%"></i></div></div></sc-if>
+<div class="actionbar"><span class="small muted">New eligible cards join your library. A card that lapses keeps its history. Sibling cards join one entry.</span><div class="row"><button class="btn sm ghost" type="button" onClick="{{ fail }}">Show failed sync</button><button class="btn sm blue" type="button" onClick="{{ sync }}">Refresh from Anki</button></div></div>
+</section>
+<section class="card" style="padding: 24px; gap: 16px">
+<div class="row between"><h2 class="h2">Starting credit from your past answers</h2><span class="badge {{ impBadge }}">{{ impState }}</span></div>
+<p>When the library opened, Chapp went through your graded answers once. Every exercise scored <b>90% or more</b> gives each character in it <b>one familiarity credit</b> for that skill. It earns no XP and doesn’t touch your streak.</p>
+<sc-if value="{{ importing }}" hint-placeholder-val="{{ true }}">
+<div class="stack" style="gap: 6px"><div class="row between small"><b>Batch 9 of 14 · 1,412 graded exercises</b><span>64%</span></div><div class="prog"><i style="width: 64%"></i></div><span class="small muted">Safe to close: it resumes on your next sign-in and never counts an exercise twice.</span></div>
+<div class="actionbar"><span></span><button class="btn sm" type="button" onClick="{{ finish }}">Show finished state</button></div>
+</sc-if>
+<sc-if value="{{ imported }}" hint-placeholder-val="{{ false }}">
+<div class="grid g3" style="gap: 12px">
+<div class="ev big inf"><b>Reading</b><strong>640 characters</strong><span>from 512 high-scoring exercises</span></div>
+<div class="ev big inf"><b>Listening</b><strong>210 characters</strong><span>from transcripts of 148 exercises</span></div>
+<div class="ev big inf"><b>Writing</b><strong>188 characters</strong><span>only what you typed yourself</span></div>
+</div>
+<p class="small muted">Starting credit shows as a striped “estimate” bar in the library until a real answer tests it. 37 characters were new and got their own entries.</p>
+</sc-if>
+</section>
+<section class="card" style="padding: 24px; gap: 14px">
+<div class="row between"><h2 class="h3">Pinned in this browser’s Study workspace</h2><span class="badge b-new">This device only</span></div>
+<p class="small">18 characters you pinned before the library existed. Import them so they follow you to every device.</p>
+<div class="tiles"><sc-for list="{{ pins }}" as="p" hint-placeholder-count="10"><span class="sticker" style="width: 48px; height: 48px; font-size: 24px" lang="zh-Hans">{{ p }}</span></sc-for><span class="sticker" style="width: 48px; height: 48px; font-size: 14px; font-family: Rubik">+8</span></div>
+<div class="actionbar"><span class="small muted">Pins come in as Study-only entries. Game history here only gives review reminders, not graded results.</span><button class="btn sm yel" type="button" onClick="{{ pin }}">{{ pinLabel }}</button></div>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<h2 class="h3">Your account</h2>
+<dl class="dl small" style="grid-template-columns: minmax(0, 110px) minmax(0, 1fr)"><dt>Signed in as</dt><dd><b>viggo</b> · Neuron login</dd><dt>Learner</dt><dd>Linked · saved work follows this login</dd><dt>Devices</dt><dd>History and XP are the same on every device</dd></dl>
+<button class="btn sm" type="button" style="align-self: flex-start">Sign out</button>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Learning service</h2>
+<ul class="list">
+<li><span class="grow">Sentence practice</span><span class="badge b-ok">Working</span></li>
+<li><span class="grow">Grading</span><span class="badge b-ok">Working</span></li>
+<li><span class="grow">Audio</span><span class="badge b-warn">Slow today</span></li>
+</ul>
+<p class="small muted">If grading is down, answers wait as “XP pending”. Nothing is marked wrong.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Connections" sees="Anki sync status · import progress" recent="Refreshed from Anki" looks="Library · Anki snapshot" placeholder="Why are 5 entries unresolved?" suggest="Why are 5 entries unresolved? | What did the last sync add? | What counts as starting credit?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const st = s.st || 'ok', imp = !!s.imp;
+    return {
+      syncState: st === 'ok' ? 'Synced · 07:52' : st === 'run' ? 'Syncing…' : 'Last sync failed', syncBadge: st === 'ok' ? 'b-ok' : st === 'run' ? 'b-info' : 'b-bad',
+      failed: st === 'fail', syncing: st === 'run',
+      sync: () => this.setState({ st: st === 'run' ? 'ok' : 'run' }), fail: () => this.setState({ st: 'fail' }),
+      importing: !imp, imported: imp, finish: () => this.setState({ imp: true }),
+      impState: imp ? 'Done · 3 Dec' : 'Running', impBadge: imp ? 'b-ok' : 'b-info',
+      pins: ['还', '银', '觉', '感', '离', '里', '散', '步', '把', '被'],
+      pinLabel: s.pin ? 'Imported 18 · undo' : 'Import 18 pins', pin: () => this.setState({ pin: !s.pin })
+    };
+  }
+}
+</script>
+</body>
+</html>

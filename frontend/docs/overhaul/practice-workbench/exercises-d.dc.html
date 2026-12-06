@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exercises — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a class="on" aria-current="page" href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Exercises · pick one, or let Daily practice mix them</span><h1 class="title" style="font-size: 38px">Eight ways to practise.</h1></div><div class="row"><button class="btn sm" type="button">Focus on a library use…</button></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 18px 22px; gap: 10px">
+<div class="row between"><div class="seg" role="group" aria-label="Skill"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button class="{{ t.cls }}" type="button" onClick="{{ t.pick }}">{{ t.t }}</button></sc-for></div><span class="small muted">Showing {{ count }} of 8</span></div>
+</section>
+<div class="grid g2" style="gap: 18px">
+<sc-for list="{{ ex }}" as="e" hint-placeholder-count="8">
+<section class="card" style="padding: 22px; gap: 12px; background: {{ e.bg }}">
+<div class="row between"><div class="row" style="gap: 10px"><span class="sticker" style="width: 48px; height: 48px; font-size: 20px; font-family: Rubik; background: {{ e.c }}">{{ e.n }}</span><h2 class="h3" style="font-size: 19px">{{ e.t }}</h2></div><span class="{{ e.nb }}">{{ e.new }}</span></div>
+<p class="small">{{ e.d }}</p>
+<div class="row" style="gap: 6px"><sc-for list="{{ e.v }}" as="v" hint-placeholder-count="3"><span class="badge b-new">{{ v }}</span></sc-for></div>
+<div class="actionbar"><span class="small"><b>{{ e.tr }}</b> · {{ e.xp }}</span><button class="btn sm {{ e.btn }}" type="button">Start</button></div>
+</section>
+</sc-for>
+</div>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px; background: #FFF7DB">
+<h2 class="h3">Start with these</h2>
+<p class="small">Your recent answers miss small details (time, place, negation) and order of events. These three aim right at that.</p>
+<ul class="list"><li><span class="grow">Spot the difference</span><span class="badge b-bad">6 misses</span></li><li><span class="grow">Rewrite a sentence</span><span class="badge b-warn">4 to repair</span></li><li><span class="grow">Put events in order</span><span class="badge b-info">new</span></li></ul>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Where the old modes went</h2>
+<ul class="tl">
+<li><i class="inf"></i><div><b>Sentences, Translate, Listening</b> → 1 · Translate a sentence</div></li>
+<li><i class="inf"></i><div><b>Grammar choices</b> → 5 · Choose the correct form</div></li>
+<li><i class="inf"></i><div><b>Reading / listening games</b> → 3, 4 and 8, checked on the server</div></li>
+<li><i class="inf"></i><div><b>Revisit, shuffle, failed queue</b> → Review inbox</div></li>
+<li><i class="none"></i><div><b>Study workspace</b> stays as it is, no XP</div></li>
+</ul>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Exercises" sees="8 exercises · your gaps" recent="Opened the exercise menu" looks="Past answers · Progress · Library" placeholder="Which exercise fits 10 minutes?" suggest="Which exercise fits 10 minutes? | Why start with Spot the difference? | Which one trains my listening most?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const E = [
+      [1, 'Translate a sentence', 'Give the full meaning in your own words. Choose a saved concept as the focus if you like.', ['Read → English', 'Hear → English', 'English → Mandarin'], 'Reading · Listening · Writing', 'up to 60 XP', 'rlw', '', '#DCE3FF'],
+      [2, 'Spot the difference', 'Find the one detail that changes the meaning, then say it in a fresh Mandarin sentence.', ['Numbers', 'Places', 'Time', 'Negation', 'Sequence'], 'Reading + Writing', '10 + 30 XP', 'rw', 'New', '#FFC531'],
+      [3, 'Put events in order', 'Read a mini-story or hear a voice message and put three events in order.', ['Reading', 'Listening'], 'Reading or Listening', '12 XP', 'rl', 'New', '#19C39A'],
+      [4, 'Find the evidence', 'Answer a question about a passage, then pick the Mandarin phrase that proves it.', ['Who', 'Where', 'Which words'], 'Reading', '10 + 10 XP', 'r', 'New', '#FF5C8A'],
+      [5, 'Choose the correct form', 'Pick the meaning of a construction, the sentence that fits a situation, or the measure word.', ['Meaning', 'Sentence choice', 'Measure words'], 'Grammar', '8–10 XP', 'g', '', '#FFE3A1'],
+      [6, 'Write a reply', 'Write your own Mandarin reply to a situation. Meaning and grammar are checked separately.', ['Named pattern', 'Combine two facts', 'Mixed review'], 'Writing + Grammar', 'up to 45 XP', 'wg', 'New', '#FF7A1A'],
+      [7, 'Rewrite a sentence', 'Edit a Mandarin starter to meet one instruction.', ['Change a fact', 'Make it a question', 'Repair my mistake'], 'Writing (repair: Revisit)', '25–35 XP', 'w', 'New', '#C9F3E7'],
+      [8, 'Predict and check', 'Hear the start of a message, guess what happens, then hear the end and choose.', ['Warm-up guess', 'Scored ending'], 'Listening', '12 XP', 'l', 'New', '#FFE0E9']
+    ];
+    const T = [['all', 'All'], ['r', 'Reading'], ['l', 'Listening'], ['w', 'Writing'], ['g', 'Grammar']];
+    const f = s.f || 'all';
+    const list = E.filter(e => f === 'all' || e[6].indexOf(f) >= 0);
+    return {
+      tabs: T.map(t => ({ t: t[1], cls: t[0] === f ? 'on' : '', pick: () => this.setState({ f: t[0] }) })),
+      count: String(list.length),
+      ex: list.map(e => ({ n: e[0], t: e[1], d: e[2], v: e[3], tr: e[4], xp: e[5], new: e[7], nb: e[7] ? 'badge b-warn' : '', c: e[8], bg: [2, 3, 7].indexOf(e[0]) >= 0 ? '#FFFDF4' : '#fff', btn: [2, 3, 7].indexOf(e[0]) >= 0 ? 'blue' : '' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

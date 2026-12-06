@@ -33,6 +33,38 @@
   {
    "id": "study",
    "name": "Study workspace"
+  },
+  {
+   "id": "library",
+   "name": "Character library"
+  },
+  {
+   "id": "assistant",
+   "name": "Corner assistant"
+  },
+  {
+   "id": "home",
+   "name": "Today & Progress"
+  },
+  {
+   "id": "review",
+   "name": "Review inbox & session summary"
+  },
+  {
+   "id": "exercises",
+   "name": "Exercise menu (8 exercises)"
+  },
+  {
+   "id": "focus",
+   "name": "Practice this use"
+  },
+  {
+   "id": "roadmap",
+   "name": "Roadmap · then and now"
+  },
+  {
+   "id": "account",
+   "name": "Account, connections & usage"
   }
  ],
  "boards": {
@@ -95,6 +127,205 @@
    "page": "study",
    "expand": "fill",
    "is_interactive": true
+  },
+  "library-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Library — search and filter",
+   "page": "library",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "library-entry-d.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1700,
+   "title": "Library — character entry (还)",
+   "page": "library",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "library-grid-d.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Library — compact grid view",
+   "page": "library",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "companion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 480,
+   "h": 760,
+   "title": "Corner assistant — open",
+   "page": "assistant",
+   "is_interactive": true
+  },
+  "home-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1320,
+   "title": "Today — home",
+   "page": "home",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "progress-d.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1700,
+   "title": "Progress — tracks, XP and pace",
+   "page": "home",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "roadmap-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1360,
+   "title": "Roadmap — then and now",
+   "page": "roadmap",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "connections-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1420,
+   "title": "Connections — Anki, library import, account",
+   "page": "account",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "login-d.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Sign in",
+   "page": "account",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "usage-d.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1420,
+   "title": "Usage report (owner)",
+   "page": "account",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "review-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Review inbox",
+   "page": "review",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "session-d.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1560,
+   "title": "Daily practice — session summary",
+   "page": "review",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "focus-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1360,
+   "title": "Practice this use — 还 · huán",
+   "page": "focus",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "exercises-d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Exercise menu — all 8",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "spot-d.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "2 · Spot the difference",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "order-d.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "3 · Put events in order",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "evidence-d.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "4 · Find the evidence",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "reply-d.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1340,
+   "title": "6 · Write a reply",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "rewrite-d.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "7 · Rewrite a sentence",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "predict-d.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "8 · Predict and check",
+   "page": "exercises",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -103,7 +334,27 @@
   "listen-d.dc.html",
   "grammar-d.dc.html",
   "games-d.dc.html",
-  "study-d.dc.html"
+  "study-d.dc.html",
+  "library-d.dc.html",
+  "library-entry-d.dc.html",
+  "library-grid-d.dc.html",
+  "companion.dc.html",
+  "home-d.dc.html",
+  "progress-d.dc.html",
+  "roadmap-d.dc.html",
+  "connections-d.dc.html",
+  "login-d.dc.html",
+  "usage-d.dc.html",
+  "review-d.dc.html",
+  "session-d.dc.html",
+  "focus-d.dc.html",
+  "exercises-d.dc.html",
+  "spot-d.dc.html",
+  "order-d.dc.html",
+  "evidence-d.dc.html",
+  "reply-d.dc.html",
+  "rewrite-d.dc.html",
+  "predict-d.dc.html"
  ],
  "notes": {
   "daily-title": {
@@ -153,6 +404,86 @@
    "kind": "title1",
    "maxW": 1440,
    "page": "study"
+  },
+  "library-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Character library — Workbench + XP",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "library"
+  },
+  "assistant-note": {
+   "x": 560,
+   "y": 0,
+   "w": 420,
+   "text": "Shared by every page: each board imports companion.dc.html with its own context (where, sees, recent, looks, suggestions). Closed it is a pill in the lower-right; it never sits in the rail.",
+   "page": "assistant",
+   "fill": "orange"
+  },
+  "home-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Today & Progress — Workbench + XP",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "home"
+  },
+  "review-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Review inbox & session summary — Workbench + XP",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "review"
+  },
+  "exercises-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Exercise menu and the new exercises — Workbench + XP",
+   "kind": "title1",
+   "maxW": 10560,
+   "page": "exercises"
+  },
+  "focus-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Practice this use (from a library entry) — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "focus"
+  },
+  "roadmap-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Roadmap · then and now — Workbench + XP",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "roadmap"
+  },
+  "account-title": {
+   "x": 0,
+   "y": -300,
+   "text": "Connections, sign in and usage report — Workbench + XP",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "account"
+  },
+  "exercises-note": {
+   "x": 10640,
+   "y": 0,
+   "w": 420,
+   "text": "Phase 3 menu from the backend overhaul README: 1 Translate and 5 Choose the correct form already have boards (Translate, Grammar). These are the six new ones, each checked on the server with XP per the XP plan.",
+   "page": "exercises",
+   "fill": "orange"
+  },
+  "review-note": {
+   "x": 3040,
+   "y": 0,
+   "w": 420,
+   "text": "One Review inbox replaces the failed queue, shuffle, revisit and game review. Due dates come from FSRS review_items; fix bonuses follow XP-PLAN.md.",
+   "page": "review",
+   "fill": "orange"
   }
  },
  "designSystems": []

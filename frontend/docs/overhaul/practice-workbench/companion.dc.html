@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Corner assistant</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="aiw">
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+<section class="aipanel" aria-label="Ask Mando">
+<div class="aihead"><span class="aiav" aria-hidden="true">问</span><div class="stack" style="gap: 0"><b>Ask Mando</b><span style="font-size: 12px; font-weight: 600">Knows what you’re looking at</span></div><button class="x" type="button" onClick="{{ close }}" aria-label="Close the assistant"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#1B1F3B" stroke-width="3" stroke-linecap="round"></path></svg></button></div>
+<div class="aictx">
+<span class="lbl">Can see</span>
+<div class="aichips"><span>{{ where }}</span><sc-for list="{{ sees }}" as="c" hint-placeholder-count="2"><span>{{ c }}</span></sc-for></div>
+<span class="lbl">You just</span>
+<div class="aichips"><sc-for list="{{ recent }}" as="c" hint-placeholder-count="2"><span>{{ c }}</span></sc-for></div>
+<span class="lbl">Can look up</span>
+<div class="aichips look"><sc-for list="{{ looks }}" as="c" hint-placeholder-count="3"><span>{{ c }}</span></sc-for></div>
+<sc-if value="{{ guarded }}" hint-placeholder-val="{{ false }}"><span class="aiguard">The answer is still hidden. It won’t give it away until you’ve answered.</span></sc-if>
+</div>
+<div class="aimsgs" aria-live="polite">
+<div class="msg ai">Ask anything about this page. I can also check your past answers, library, reviews and XP.</div>
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="0">
+<div class="{{ m.cls }}">{{ m.t }}<sc-if value="{{ m.wait }}" hint-placeholder-val="{{ false }}"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><span class="used"><sc-for list="{{ m.used }}" as="u" hint-placeholder-count="2"><span>{{ u }}</span></sc-for></span></sc-if></div>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ true }}">
+<div class="aisug"><sc-for list="{{ suggest }}" as="g" hint-placeholder-count="3"><button type="button" onClick="{{ g.ask }}">{{ g.t }}</button></sc-for></div>
+</sc-if>
+</div>
+<div class="aiin"><input aria-label="Ask a question" placeholder="{{ placeholder }}" value="{{ draft }}" onChange="{{ type }}" onKeyDown="{{ key }}"><button class="btn sm" type="button" onClick="{{ send }}">Send</button></div>
+</section>
+</sc-if>
+<sc-if value="{{ closed }}" hint-placeholder-val="{{ true }}">
+<button class="aipill" type="button" onClick="{{ openIt }}" aria-label="Ask Mando about this page"><span class="aiav" aria-hidden="true">问</span><span>Ask Mando<small>Sees: {{ where }}</small></span></button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"where":{"editor":null,"default":"Library"},"sees":{"editor":null},"recent":{"editor":null},"looks":{"editor":null},"suggest":{"editor":null},"placeholder":{"editor":null},"startOpen":{"editor":"boolean","default":true},"$preview":{"width":480,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const split = (v, sep, d) => String(v == null ? d : v).split(sep).map(x => x.trim()).filter(Boolean);
+    const p = this.props || {}, s = this.state || {};
+    const where = p.where ?? 'Library';
+    const sees = split(p.sees, '·', 'your filters · 18 uses · answer hidden');
+    const looks = split(p.looks, '·', 'Library · Past answers · Reviews · XP');
+    const open = s.open == null ? (p.startOpen ?? true) : s.open;
+    const msgs = s.msgs || [];
+    const ask = (text) => {
+      const t = String(text || '').trim();
+      if (!t) return;
+      this.setState({ draft: '', msgs: msgs.concat([{ me: true, t: t }, { me: false, t: 'Looking that up', wait: true, used: looks.slice(0, 2) }]) });
+    };
+    return {
+      where: where, sees: sees, looks: looks,
+      recent: split(p.recent, '·', 'Searched the library · Switched to Grid'),
+      guarded: sees.some(x => /hidden/i.test(x)),
+      placeholder: p.placeholder ?? 'Ask about this page…',
+      open: open, closed: !open,
+      openIt: () => this.setState({ open: true }),
+      close: () => this.setState({ open: false }),
+      empty: msgs.length === 0,
+      msgs: msgs.map(m => ({ t: m.t, wait: !!m.wait, used: (m.used || []).map(u => 'Checking ' + u.toLowerCase()), cls: m.me ? 'msg me' : 'msg ai' })),
+      suggest: split(p.suggest, '|', 'Which verbs have I only heard? | What’s my weakest skill? | Where did my XP come from this week?').map(t => ({ t: t, ask: () => ask(t) })),
+      draft: s.draft || '',
+      type: (e) => this.setState({ draft: e && e.target ? e.target.value : '' }),
+      key: (e) => { if (e && e.key === 'Enter') ask(s.draft); },
+      send: () => ask(s.draft)
+    };
+  }
+}
+</script>
+</body>
+</html>

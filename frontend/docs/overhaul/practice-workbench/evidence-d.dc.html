@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Find the evidence — Workbench + XP</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./play.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@300;400;500;700;900&amp;family=Noto+Serif+SC:wght@300;900&amp;family=Ma+Shan+Zheng&amp;family=Long+Cang&amp;family=Zhi+Mang+Xing&amp;display=swap">
+<style>body{margin:0}a{color:#1B1F3B}a:hover{color:#2A47E0}</style>
+</helmet>
+<div class="app">
+<div class="shell">
+<aside class="sb">
+<a class="logo" href="#"><span class="lmark">文</span>mando</a>
+<nav class="sbnav" aria-label="Main">
+<span class="sblbl">Practice</span>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a class="on" aria-current="page" href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
+</nav>
+<section class="xpcard" aria-label="Your level">
+<div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
+<div class="bar or" role="img" aria-label="340 of 500 XP"><i style="width: 68%"></i></div>
+<span class="small"><b>340</b> / 500 XP · level 8 in 160</span>
+<span class="small muted">Today: 70 / 150 XP</span>
+</section>
+</aside>
+<div class="content">
+<main class="main" style="max-width: 1240px">
+<div class="head"><div><span class="eyebrow">Exercise 4 · Find the evidence · Where</span><h1 class="title" style="font-size: 38px">Answer it, then prove it.</h1></div><div class="row"></div></div>
+<div class="work">
+<div class="stack" style="gap: 20px">
+
+<section class="card" style="padding: 28px; gap: 18px">
+<span class="lbl">Passage</span>
+<div class="row" lang="zh-Hans" style="gap: 2px; row-gap: 10px">
+<sc-for list="{{ chunks }}" as="c" hint-placeholder-count="8"><button class="{{ c.cls }}" type="button" onClick="{{ c.pick }}" style="font: 400 26px 'Noto Sans SC', sans-serif; padding: 4px 6px; border-radius: 10px; border: 2px solid {{ c.bd }}; background: {{ c.bg }}; color: #1B1F3B; cursor: {{ c.cur }}">{{ c.t }}</button></sc-for>
+</div>
+<b>Where did 小林 meet her old classmate?</b>
+<div class="grid g2" style="gap: 12px"><sc-for list="{{ opts }}" as="o" hint-placeholder-count="4"><button class="opt" type="button" onClick="{{ o.pick }}" style="{{ o.st }}"><b>{{ o.k }}</b>{{ o.t }}</button></sc-for></div>
+<sc-if value="{{ needEv }}" hint-placeholder-val="{{ false }}"><div class="toast" style="background: #FFF7DB"><b>Now tap the phrase in the passage that proves it.</b></div></sc-if>
+<sc-if value="{{ canCheck }}" hint-placeholder-val="{{ false }}"><div class="actionbar"><button class="btn ghost" type="button">Don’t know</button><button class="btn blue" type="button" onClick="{{ check }}">Check</button></div></sc-if>
+<sc-if value="{{ after }}" hint-placeholder-val="{{ false }}">
+<div class="grid g2" style="gap: 12px"><div class="ev big {{ aCls }}"><b>Answer</b><strong>{{ aTxt }}</strong><span>{{ aXp }}</span></div><div class="ev big {{ eCls }}"><b>Evidence</b><strong>{{ eTxt }}</strong><span>{{ eXp }}</span></div></div>
+<div class="xpgain"><span class="float" aria-hidden="true">+{{ gain }}</span><span class="xp">+{{ gain }} XP</span><span class="grow" style="font-weight: 600">Reading · evidence only counts when the answer is right</span></div>
+<div class="actionbar"><button class="btn" type="button" onClick="{{ reset }}">Try again</button><button class="btn yel" type="button">Next question →</button></div>
+</sc-if>
+</section>
+</div>
+<aside class="rail">
+
+<section class="card" style="padding: 20px; gap: 12px">
+<div class="row between"><h2 class="h3">Characters</h2><sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}"><span class="badge b-new">Locked until you answer</span></sc-if></div>
+<p class="small">Answer first, then tap any character to see its pinyin and meaning and hear it.</p>
+</section>
+<section class="card" style="padding: 20px; gap: 10px">
+<h2 class="h3">Scoring</h2>
+<ul class="list"><li><span class="grow">Right answer</span><span class="xpchip">10</span></li><li><span class="grow">Right supporting phrase</span><span class="xpchip">+10</span></li></ul>
+<p class="small muted">Variants: who did what, where it happened, which words establish it.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<dc-import name="companion" where="Find the evidence" sees="passage · question · {{ ctx }}" recent="Started a Find the evidence round" looks="Library · Past answers" placeholder="What does 附近 mean?" suggest="What does 附近 mean? | Give me a hint | Which question types do I miss?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const CH = ['小林周六本来想去公园，', '可是下雨了。', '她只好在家附近的', '咖啡馆', '看书，', '没想到在那儿', '遇到了', '老同学。'];
+    const O = [['A', 'At the park', 0], ['B', 'At a café near her home', 1], ['C', 'At school', 0], ['D', 'At her home', 0]];
+    const a = s.a, ev = s.ev, done = !!s.done;
+    const aOk = a === 1, evOk = ev === 2 || ev === 3 || ev === 5;
+    return {
+      chunks: CH.map((t, i) => ({ t: t, cls: '', bd: ev === i ? '#1B1F3B' : 'transparent', bg: done && aOk && evOk && ev === i ? '#C9F3E7' : ev === i ? '#FFC531' : 'transparent', cur: a != null && !done ? 'pointer' : 'default', pick: () => { if (a != null && !done) this.setState({ ev: i }); } })),
+      opts: O.map((o, i) => ({ k: o[0], t: o[1], st: a === i ? (done ? (o[2] ? 'background: #C9F3E7' : 'background: #FFD2DE') : 'background: #DCE3FF') : '', pick: () => { if (!done) this.setState({ a: i }); } })),
+      needEv: a != null && ev == null && !done, canCheck: a != null && ev != null && !done,
+      check: () => this.setState({ done: true }), after: done, reset: () => this.setState({ a: null, ev: null, done: false }),
+      aCls: aOk ? 'ok' : 'bad', aTxt: aOk ? 'A café near her home' : 'Not this one', aXp: aOk ? '+10' : '0',
+      eCls: aOk && evOk ? 'ok' : 'bad', eTxt: aOk && evOk ? CH[ev] : 'Look at 在家附近的咖啡馆', eXp: aOk && evOk ? '+10' : '0',
+      gain: String((aOk ? 10 : 0) + (aOk && evOk ? 10 : 0)),
+      locked: !done, ctx: done ? 'your answer and evidence' : 'answer still hidden'
+    };
+  }
+}
+</script>
+</body>
+</html>

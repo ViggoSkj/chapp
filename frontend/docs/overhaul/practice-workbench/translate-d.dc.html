@@ -18,9 +18,9 @@
 <a class="logo" href="#"><span class="lmark">文</span>mando</a>
 <nav class="sbnav" aria-label="Main">
 <span class="sblbl">Practice</span>
-<a href="#">Daily Q&amp;A</a><a href="#">Random learning</a><a href="#">Grammar</a><a class="on" href="#">Translate</a><a href="#">Listening</a>
-<span class="sblbl">Explore</span>
-<a href="#">Study workspace</a><a href="#">Vocabulary</a><a href="#">Progress</a><a href="#">Roadmap</a>
+<a href="#">Today</a><a href="#">Daily Q&amp;A</a><a href="#">Review inbox<span class="badge b-bad" style="margin-left: auto; color: #1B1F3B">9</span></a><a href="#">Exercises</a><a href="#">Random learning</a><a href="#">Grammar</a><a class="on" aria-current="page" href="#">Translate</a><a href="#">Listening</a><span class="sblbl">Explore</span>
+<a href="#">Study workspace</a><a href="#">Library</a><a href="#">Progress</a><a href="#">Roadmap</a><span class="sblbl">Account</span>
+<a href="#">Connections</a><a href="#">Usage report</a>
 </nav>
 <section class="xpcard" aria-label="Your level">
 <div class="row between"><b style="font-size: 17px">Level 7</b><span class="chip or" style="min-height: 32px; padding: 0 10px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#FF7A1A" stroke="#1B1F3B" stroke-width="1.8" stroke-linejoin="round"></path></svg>12 days</span></div>
@@ -84,16 +84,12 @@
 <li><span class="grow small">He has never been to Beijing.</span><span class="badge b-warn">55</span></li>
 </ul>
 </section>
-<section class="ctx">
-<b>Companion can see</b>
-<span class="small">Translate · EN → 中 · {{ ctx }}</span>
-<label class="field" style="font-size: 13px">Ask a question<input placeholder="Can I say 放在桌子上 without 把?"></label>
-</section>
 </aside>
 </div>
 </main>
 </div>
 </div>
+<dc-import name="companion" where="Translate · EN → 中" sees="{{ ctx }}" recent="Chose EN → 中 · Wrote a draft" looks="Past answers · Library · Grammar patterns" placeholder="Can I say 放在桌子上 without 把?" suggest="Is my word order right? | Show me a similar sentence I got right | Which grammar does this need?" start-open="{{ false }}" hint-size="0px,0px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
