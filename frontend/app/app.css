@@ -1,0 +1,5 @@
+/* App-only additions on top of play.css (which mirrors the design board). */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 16px;border-radius:12px;border:2px solid #1B1F3B;background:#FFC531;color:#1B1F3B;font:700 15px Rubik,system-ui,sans-serif;text-decoration:none}
+.skip-link:focus{top:12px}
+.mockflag{align-self:flex-start;font-size:12px}
+.app button:disabled{cursor:default}

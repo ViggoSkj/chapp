@@ -10,6 +10,36 @@ owner; open it in claude.ai).
 
 The [Chapp specification](../../../reports/Chapp%20overhaul%20decision%20plan.md) defines the eight exercises, grading, learning library, Review inbox, XP, assistant, and backend contracts. These boards show how those features fit together on screen. They use sample data. The [research report](../../../reports/Chapp%20app%20overhaul%20plan.md) records the source audit and design rationale.
 
+## Implementation (branch `frontend-overhaul`)
+
+Every board is now a route in the app, running on sample data:
+
+- `app/play.css` is a copy of the board's `play.css`. Keep the two in step.
+- `app/lib/mock/` holds the board's sample data (`data.ts`, `library.ts`,
+  `pages.ts`), the shapes the screens read (`types.ts`) and an async mock client
+  (`api.ts`). Pages load data through `useApi(mockApi.x)`. To wire a screen to
+  the backend, replace that `mockApi` method with a real request; the screen
+  does not change.
+- `app/(workbench)/layout.tsx` is the shared shell (sidebar, level card). Each
+  page renders its own `<Companion>` with that page's assistant context.
+- `app/components/ui/kit.tsx` has the shared pieces: reading line with
+  per-sentence font, character panel, XP banner, why-missed box, strength meter.
+- XP shown on the level card is local to the browser session (`components/xp.tsx`).
+- Sign-in is mocked (any username and password). The Neuron auth routes in
+  `app/api/auth` are untouched.
+
+| Board | Route |
+| --- | --- |
+| Today, Daily Q&A, Session summary | `/`, `/practice`, `/session` |
+| Review inbox, Exercises | `/reviews`, `/exercises` |
+| Exercises 2, 3, 4, 6, 7, 8 | `/exercises/spot`, `order`, `evidence`, `reply`, `rewrite`, `predict` |
+| Translate, Listening, Grammar, Games, Study | `/translate`, `/listening`, `/grammar`, `/games`, `/study` |
+| Library (list and grid), entry, Practice this use | `/library`, `/library/[id]`, `/library/[id]/practice` |
+| Progress, Roadmap, Connections, Usage, Sign in | `/progress`, `/roadmap`, `/connections`, `/usage`, `/login` |
+
+`/sentences` and `/vocabulary` redirect to `/translate` and `/library`. The old
+page components were removed on this branch and remain on `main`.
+
 ## What is here
 
 `practice-workbench/` is a copy of the design canvas files:
@@ -45,7 +75,7 @@ New pages the backend overhaul docs need:
 
 | File | Board | Source |
 | --- | --- | --- |
-| `session-d.dc.html` | End of a Daily practice session: XP by track and per round, quests, level-up, pending grade, and "Look back on a miss" with tap-to-link (还 → huán or hái, Change / Clear link) | `XP-PLAN.md`, `LEARNING-LIBRARY.md` (Explaining a miss) |
+| `session-d.dc.html` | End of a Daily practice session: XP by track and per round, quests, level-up, pending grade, and "Look back on a miss" with multi-character selection, free text, and editable links to uses | `XP-PLAN.md`, `LEARNING-LIBRARY.md` (Explaining a miss) |
 | `focus-d.dc.html` | Practice this use (还 · huán): skill, show or hide the form, set length, then a focused writing round with separate meaning and target results | `EXERCISE-SETTINGS-AND-GRADED-ATTEMPTS.md` |
 | `exercises-d.dc.html` | The 8-exercise menu, filterable by skill, with where the old modes went | backend overhaul `README.md` |
 | `spot-d.dc.html` | 2 · Spot the difference: spot it (10), then a fresh sentence (15 + 15) | same, plus `XP-PLAN.md` |
@@ -107,7 +137,7 @@ are only in the artifact's version history.
 - **Optional "why didn't you know it?"** Only after a miss or "Don't know":
   mode-specific reason chips (e.g. New word, Forgot a character, Word order /
   grammar, Mixed up similar words, Rushed or guessed; for listening, Didn't catch
-  the sound, Too fast) plus a free-text box. It is never required.
+  the sound, Too fast), free text, and character selection on the revealed text. Learners can tap several characters, adjacent or separated, add a note, or skip the reflection.
 - **Motion.** Pop, rise, float and shake effects on reveal, XP gain and wrong
   answers, with staggered characters. All of it is turned off under
   `prefers-reduced-motion`.
@@ -140,8 +170,7 @@ The screens use the following backend contracts.
 - **Focused rounds.** The `focus` object on `POST /exercises`, a target
   verdict (`demonstrated` / `missed` / `unassessed`) on the grade, and a
   recoverable "couldn't make a round for this meaning" failure.
-- **Miss links.** A separately editable link from an attempt note to a library
-  entry and skill, as the session summary's tap-to-link needs.
+- **Miss links.** Save selected character occurrences and spans on the attempt. Each can have an editable link to a library use and skill. Restore all selections and the note when the learner reopens the attempt.
 - **Import status.** Progress of the one-time starting-credit import and of
   the Anki sync (last snapshot, lapsed, unresolved, failed).
 - **Server-checked new exercises.** Spot the difference, Put events in order,

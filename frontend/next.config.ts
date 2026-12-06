@@ -2,6 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Routes the overhaul renamed or folded into other pages.
+  async redirects() {
+    return [
+      { source: "/sentences", destination: "/translate", permanent: false },
+      { source: "/vocabulary", destination: "/library", permanent: false },
+      { source: "/games/:skill+", destination: "/games", permanent: false },
+    ];
+  },
   async rewrites() {
     const backend = process.env.CHAP_BACKEND_ORIGIN;
     if (!backend) return [];
