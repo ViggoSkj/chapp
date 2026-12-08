@@ -66,6 +66,10 @@ const uuid = () => '00000000-0000-4000-8000-' + String(++id).padStart(12, '0');
     }
     else if (endpoint.startsWith('/exercises/')) result = questions.get(endpoint.split('/')[2]);
     else if (endpoint.startsWith('/attempts/')) result = reviews.get(endpoint.split('/')[2]);
+    else if (endpoint === '/learning-help/character' && body.cached_only) {
+      await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+      return;
+    }
     else if (endpoint === '/learning-help/stream') {
       if (!body.context.revealed) assert.deepEqual(body.context.content, [], 'Hidden transcript must not enter companion context.');
       const frames = [{ type: 'delta', text: 'Listen again for the sounds.' }, { type: 'done' }];
@@ -147,11 +151,11 @@ const uuid = () => '00000000-0000-4000-8000-' + String(++id).padStart(12, '0');
     await page.getByRole('button', { name: /^(Listen|Replay audio)$/, exact: true }).waitFor();
     assert.deepEqual(generated.at(-1).listening, { length_level: 4, character_difficulty: 1 });
     await hidden();
+    badAudio = true;
     await page.reload(); await page.getByRole('button', { name: /^(Listen|Replay audio)$/, exact: true }).waitFor(); await hidden();
     await page.setViewportSize({ width: 390, height: 844 });
     await noOverflow();
     await page.screenshot({ path: path.join(out, 'listening-mobile.png'), fullPage: true });
-    badAudio = true;
     await page.getByRole('button', { name: /^(Listen|Replay audio)$/, exact: true }).click();
     await page.getByRole('alert').filter({ hasText: 'saved listening exercise contains repeated filler' }).waitFor();
     badAudio = false;

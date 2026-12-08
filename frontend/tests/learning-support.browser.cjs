@@ -107,8 +107,9 @@ function wave() {
     await page.getByRole('button', { name: '◖ Listen to character', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('button') && true);
     await page.getByRole('button', { name: 'Stop audio', exact: true }).waitFor();
-    help = calls.filter(call => call.endpoint === '/learning-help/sound').at(-1);
-    assert.equal(help.body.character, '你');
+    const characterSounds = calls.filter(call => call.endpoint === '/learning-help/sound' && call.body.character === '你');
+    assert.equal(characterSounds.length, 1);
+    [help] = characterSounds;
     assert.equal(help.body.context.attempt_id, attemptId);
     assert.equal(help.body.context.revealed, true);
     await page.screenshot({ path: out + '/learning-support-desktop.png', fullPage: true });

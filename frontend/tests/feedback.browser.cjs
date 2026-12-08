@@ -16,22 +16,23 @@ const assert = require('node:assert/strict');
     else if(p==='/attempts'||p==='/exercises/failed')value=[];
     else if(p==='/daily-plan/session')value=[
       {kind:'listening',pattern_attempt_id:'saved-mistake',review_number:2},
-      {kind:'reading'}, {kind:'reverse'},
+      {kind:'reading',pattern_attempt_id:'second-mistake',review_number:2}, {kind:'reverse'},
     ];
-    else if(p==='/attempts/saved-mistake/pattern-review'){
+    else if(p==='/attempts/saved-mistake/pattern-review'||p==='/attempts/second-mistake/pattern-review'){
       assert.equal(body.number,2);
       assert.ok(body.request_id);
       patternRequests.push(body.request_id);
       if (patternRequests.length === 1) return route.fulfill({status: 500, body: 'Temporary error'});
       const id=String(++n);
-      value={id,mandarin:'',difficulty:'beginner',answer_language:'en',listening:{length_level:0,character_difficulty:0}};
+      value={id,mandarin:p.includes('second-mistake')?'我很好。':'',difficulty:'beginner',answer_language:'en',listening:p.includes('second-mistake')?null:{length_level:0,character_difficulty:0}};
       questions.set(id,value);
     }
     else if(p==='/exercises'){
       generated++;const id=String(++n);
       value={id,mandarin:body.listening?'':body.reverse?'I am well.':'我很好。',difficulty:body.difficulty,answer_language:body.reverse?'zh-Hans':'en',listening:body.listening};
       questions.set(id,value);
-    }else if(p.startsWith('/attempts/'))value=reviews.get(p.split('/')[2]);
+    }else if(p.startsWith('/exercises/') && route.request().method()==='GET')value=questions.get(p.split('/')[2]);
+    else if(p.startsWith('/attempts/'))value=reviews.get(p.split('/')[2]);
     else if(p.endsWith('/attempts')){
       const q=questions.get(p.split('/')[2]);
       value={answer:{id:'a'+n,text:body.text,exercise_id:q.id,submitted_at:new Date().toISOString()},question:{...q,content:{mandarin:'我很好。',english:'I am well.',pinyin:'wǒ hěn hǎo'}},assessments:[{state:'completed',result:{correctness:1,feedback:'Good.',suggested_translation:q.answer_language==='en'?'I am well.':'我很好。'}}]};
@@ -50,7 +51,7 @@ const assert = require('node:assert/strict');
     const exercise = page.getByRole('region',{name:'Current exercise'});
     const prompt = exercise.locator('p[lang="zh-CN"]');
     await draft.fill('I am well.');
-    assert.equal(await picker.getByRole('radio').count(),5);
+    assert.equal(await picker.getByRole('radio').count(),6);
     const classic = await exercise.boundingBox();
     const classicPrompt = await prompt.boundingBox();
     const initialGenerationCount = generated;
@@ -102,20 +103,45 @@ const assert = require('node:assert/strict');
     await page.getByRole('button',{name:'Retry exercise',exact:true}).click();
     await page.getByRole('textbox',{name:/What did you hear/}).fill('I am well.');
     assert.deepEqual(patternRequests,[patternRequests[0],patternRequests[0]],'Retry reuses the first slot request ID');
+    await page.reload();
+    await page.getByRole('heading',{name:'Exercise 1 of 3'}).waitFor();
+    assert.equal(await page.getByRole('textbox',{name:/What did you hear/}).inputValue(),'I am well.','Reload restores the draft');
+    await page.goto((process.env.LEARNING_TEST_ORIGIN || 'http://localhost:3010') + '/sentences');
+    await page.getByRole('button',{name:'Generate sentence',exact:true}).waitFor();
+    await page.goto((process.env.LEARNING_TEST_ORIGIN || 'http://localhost:3010') + '/practice');
+    await page.getByRole('heading',{name:'Exercise 1 of 3'}).waitFor();
+    assert.equal(await page.getByRole('textbox',{name:/What did you hear/}).inputValue(),'I am well.','Returning restores the unfinished plan');
+    assert.equal(patternRequests.length,2,'Resuming does not generate a replacement question');
     assert.equal(await page.getByRole('region',{name:'Your practice queue'}).count(),0);
     assert.equal(await page.getByText('我很好。',{exact:true}).count(),0);
     await page.getByRole('button',{name:'Submit for grading',exact:true}).click();
     await review.waitFor();
     assert.equal(await page.getByRole('progressbar',{name:'Daily plan exercises answered'}).getAttribute('value'),'1');
+    await page.waitForFunction(() => {
+      const saved=JSON.parse(localStorage.getItem('chapp.daily-session.v1:feedback-owner'));
+      return !!saved?.preview;
+    });
+    await page.waitForTimeout(100);
+    assert.equal(patternRequests.length,3,'The next scheduled pattern question is generated while reviewing the current answer');
+    assert.equal(await page.getByRole('heading',{name:'Exercise 1 of 3'}).count(),1,'Background generation keeps the current review visible');
+    await page.reload();
+    await review.waitFor();
+    assert.equal(await page.getByRole('progressbar',{name:'Daily plan exercises answered'}).getAttribute('value'),'1','Review reload advances only once');
+    await page.waitForTimeout(100);
+    const requestsBeforeNext=patternRequests.length;
     await page.getByRole('button',{name:'Next exercise',exact:true}).click();
     await page.getByRole('heading',{name:'Exercise 2 of 3'}).waitFor();
+    assert.equal(patternRequests.length,requestsBeforeNext,'Next uses the prepared pattern question');
     await page.waitForFunction(() => document.activeElement?.textContent === 'Exercise 2 of 3');
     assert.equal(await review.count(),0);
     assert.equal(await page.getByRole('textbox',{name:/Your English translation/}).inputValue(),'');
     await page.getByRole('button',{name:'Don’t know',exact:true}).click();
     await review.waitFor();
+    await page.waitForTimeout(100);
+    const generatedBeforeNext=generated;
     await page.getByRole('button',{name:'Next exercise',exact:true}).click();
     await page.getByRole('heading',{name:'Exercise 3 of 3'}).waitFor();
+    assert.equal(generated,generatedBeforeNext,'Next uses the prepared translation question');
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('textbox',{name:/Your Mandarin translation/}).fill('我很好。');
     for (const name of ['Compact', 'Focus', 'Split', 'Immersive', 'Classic']) {
@@ -128,13 +154,26 @@ const assert = require('node:assert/strict');
     await review.waitFor();
     await page.getByRole('button',{name:'Finish daily plan',exact:true}).click();
     await page.getByText('Daily plan complete. You answered all 3 exercises.',{exact:true}).waitFor();
+    await page.reload();
     await page.getByRole('region',{name:'Your practice queue'}).waitFor();
-    await page.waitForFunction(() => document.activeElement?.textContent === 'Create daily plan');
     await page.getByRole('button',{name:'Create daily plan',exact:true}).click();
     await page.getByRole('textbox',{name:/What did you hear/}).waitFor();
     assert.equal(await page.getByRole('heading',{name:'Exercise 1 of 3'}).count(),1);
     await page.getByRole('button',{name:'End plan',exact:true}).click();
     await page.getByText('Daily plan ended. 0 of 3 exercises answered.',{exact:true}).waitFor();
+    await page.reload();
+    await page.getByRole('button',{name:'Create daily plan',exact:true}).waitFor();
+    assert.equal(await page.getByRole('heading',{name:'Exercise 1 of 3'}).count(),0,'Ended plans do not resume');
+    await page.getByRole('button',{name:'Create daily plan',exact:true}).click();
+    await page.getByRole('textbox',{name:/What did you hear/}).waitFor();
+    await page.evaluate(() => {
+      const key='chapp.daily-session.v1:feedback-owner';
+      const saved=JSON.parse(localStorage.getItem(key)); saved.day='2000-1-1';
+      localStorage.setItem(key,JSON.stringify(saved));
+    });
+    await page.goto((process.env.LEARNING_TEST_ORIGIN || 'http://localhost:3010') + '/practice');
+    await page.getByRole('button',{name:'Create daily plan',exact:true}).waitFor();
+    assert.equal(await page.getByRole('heading',{name:'Exercise 1 of 3'}).count(),0,'Previous-day plans expire');
     assert.deepEqual(errors,[]);
     console.log('Feedback flows passed: audio reveal, next pre-generation, both translations, daily plan and mobile.');
   }finally{await browser.close()}

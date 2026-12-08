@@ -1,0 +1,9 @@
+.options { display:grid; gap:.55rem; }
+.options button { display:flex; align-items:center; text-align:left; gap:.8rem; padding:.85rem 1rem; min-height:46px; border:1px solid var(--border); border-radius:.65rem; background:var(--surface-raised); color:var(--foreground); overflow-wrap:anywhere; }
+.options button:enabled:hover { border-color:var(--cerise-bright); }
+.options button:disabled { cursor:default; }
+.marker { flex:none; display:grid; place-items:center; border:1px solid var(--muted); width:1.15rem; height:1.15rem; border-radius:50%; font-size:.8rem; }
+.options [data-result=correct] { border-color:#82cba1; }
+.options [data-result=correct] .marker { background:#d8f3e1; color:#195332; border-color:transparent; }
+.options [data-result=missed] { border-color:#e8b870; }
+.options [data-result=missed] .marker { background:#ffe8ad; color:#663d00; border-color:transparent; }

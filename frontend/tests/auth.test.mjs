@@ -46,6 +46,25 @@ test("cross-origin login is rejected before contacting Neuron", async () => {
   assert.equal(result.status, 403);
 });
 
+test("HTTPS sign-in uses the HTTP listener for the challenge and sets Secure", async () => {
+  await mockBackend((req, res) => {
+    if (req.url.startsWith("/Login.md?")) {
+      assert.equal(new URL(req.url, publicOrigin).searchParams.get("from"), publicOrigin + "/ChapBackend/Settings.md");
+      res.setHeader("Set-Cookie", "HttpSessionID=challenge; Path=/; HttpOnly");
+      res.end('<input id="Nonce" value="nonce"/><button onclick="DoLogin(\'return\',\'mando.test\')">Login</button>');
+    } else {
+      res.setHeader("Content-Type", "application/json");
+      res.end('{"ok":true}');
+    }
+  }, async settings => {
+    const httpsOrigin = "https://mando.test";
+    const result = await login(request("/api/auth/login", { username: "user", password: "test" }, httpsOrigin),
+      { ...settings, publicOrigin: httpsOrigin });
+    assert.equal(result.status, 200);
+    assert.match(result.headers.get("Set-Cookie"), /; Secure$/);
+  });
+});
+
 test("invalid credentials do not forward a session cookie or backend error details", async () => {
   await mockBackend((req, res) => {
     if (req.url.startsWith("/Login.md?")) {

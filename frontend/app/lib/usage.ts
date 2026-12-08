@@ -3,7 +3,7 @@ import { requestId } from "./api";
 let enabled = false;
 let session: string | null = null;
 let lastPage = "";
-const pages = new Set(["/", "/practice", "/sentences", "/listening", "/vocabulary", "/progress", "/connections", "/reviews", "/usage"]);
+const pages = new Set(["/", "/practice", "/concepts", "/translate", "/sentences", "/listening", "/vocabulary", "/progress", "/connections", "/reviews", "/usage"]);
 
 export function enableUsage(value: boolean) {
   enabled = value;

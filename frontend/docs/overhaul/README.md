@@ -10,35 +10,13 @@ owner; open it in claude.ai).
 
 The [Chapp specification](../../../reports/Chapp%20overhaul%20decision%20plan.md) defines the eight exercises, grading, learning library, Review inbox, XP, assistant, and backend contracts. These boards show how those features fit together on screen. They use sample data. The [research report](../../../reports/Chapp%20app%20overhaul%20plan.md) records the source audit and design rationale.
 
-## Implementation (branch `frontend-overhaul`)
+## Initial staging release
 
-Every board is now a route in the app, running on sample data:
+Open **Translation workbench** in the Practice navigation or visit `/translate`. The real Neuron login opens the learner's account. Generation and submission use the existing translation service. A saved attempt reopens by URL, including its grade, optional reflection and the award returned by `/xp/attempts/{id}`. The entry screen reads the level and daily XP from `/xp`. The established practice, grammar, listening and vocabulary routes remain available at their deployed addresses.
 
-- `app/play.css` is a copy of the board's `play.css`. Keep the two in step.
-- `app/lib/mock/` holds the board's sample data (`data.ts`, `library.ts`,
-  `pages.ts`), the shapes the screens read (`types.ts`) and an async mock client
-  (`api.ts`). Pages load data through `useApi(mockApi.x)`. To wire a screen to
-  the backend, replace that `mockApi` method with a real request; the screen
-  does not change.
-- `app/(workbench)/layout.tsx` is the shared shell (sidebar, level card). Each
-  page renders its own `<Companion>` with that page's assistant context.
-- `app/components/ui/kit.tsx` has the shared pieces: reading line with
-  per-sentence font, character panel, XP banner, why-missed box, strength meter.
-- XP shown on the level card is local to the browser session (`components/xp.tsx`).
-- Sign-in is mocked (any username and password). The Neuron auth routes in
-  `app/api/auth` are untouched.
+The other redesign boards are kept in `app/_boards/`, a Next.js private folder, with sample data in `app/lib/mock/`. They can be used to implement later routes.
 
-| Board | Route |
-| --- | --- |
-| Today, Daily Q&A, Session summary | `/`, `/practice`, `/session` |
-| Review inbox, Exercises | `/reviews`, `/exercises` |
-| Exercises 2, 3, 4, 6, 7, 8 | `/exercises/spot`, `order`, `evidence`, `reply`, `rewrite`, `predict` |
-| Translate, Listening, Grammar, Games, Study | `/translate`, `/listening`, `/grammar`, `/games`, `/study` |
-| Library (list and grid), entry, Practice this use | `/library`, `/library/[id]`, `/library/[id]/practice` |
-| Progress, Roadmap, Connections, Usage, Sign in | `/progress`, `/roadmap`, `/connections`, `/usage`, `/login` |
-
-`/sentences` and `/vocabulary` redirect to `/translate` and `/library`. The old
-page components were removed on this branch and remain on `main`.
+For the browser smoke test, use a disposable staging learner with eligible practice vocabulary and a grading provider. Set `WORKBENCH_ORIGIN`, `WORKBENCH_USERNAME`, `WORKBENCH_PASSWORD` and `WORKBENCH_ANSWER`, then run `node tests/translation-workbench.browser.cjs` with Playwright and Edge available. It signs in, generates a question, submits the given answer, and compares the reloaded grade and XP against the authenticated APIs.
 
 ## What is here
 

@@ -28,7 +28,10 @@ export async function login(request, settings = {}) {
     const username = body.username.trim();
     const headers = { Host: config.publicUrl.host };
     const challengeUrl = new URL("/Login.md", config.backendUrl);
-    challengeUrl.searchParams.set("from", new URL("/ChapBackend/Settings.md", config.publicUrl).href);
+    // Neuron validates the return URL against its own listener's scheme.
+    const returnOrigin = new URL(config.publicUrl.href);
+    returnOrigin.protocol = config.backendUrl.protocol;
+    challengeUrl.searchParams.set("from", new URL("/ChapBackend/Settings.md", returnOrigin).href);
     const challenge = await fetch(challengeUrl, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15000) });
     const page = await challenge.text();
     const nonce = page.match(/id="Nonce"[^>]*value="([^"]+)"/)?.[1];
@@ -46,7 +49,9 @@ export async function login(request, settings = {}) {
     if (!authentication?.ok) return reply({ error: "Sign-in failed. Check your username and password, or try again later." }, 401);
     const response = reply({ ok: true });
     const authenticatedCookie = result.headers.getSetCookie().find(cookie => cookie.startsWith("HttpSessionID=")) ?? sessionCookie;
-    response.headers.append("Set-Cookie", authenticatedCookie + (/;\s*SameSite=/i.test(authenticatedCookie) ? "" : "; SameSite=Lax"));
+    const sameSite = /;\s*SameSite=/i.test(authenticatedCookie) ? "" : "; SameSite=Lax";
+    const secure = config.publicUrl.protocol === "https:" && !/;\s*Secure(?:;|$)/i.test(authenticatedCookie) ? "; Secure" : "";
+    response.headers.append("Set-Cookie", authenticatedCookie + sameSite + secure);
     return response;
   } catch {
     return reply({ error: "Sign-in is temporarily unavailable. Please try again." }, 503);

@@ -38,6 +38,13 @@ export function saveCharacterDefinition(character: string, value: LearningReply)
   } catch { /* A storage limit must not hide a successful definition. */ }
 }
 
+/** Warms a general definition already saved on the server without paying for a new explanation. */
+export async function preloadCachedCharacterDefinition(character: string, body: Record<string, unknown>, signal: AbortSignal) {
+  if (readCharacterDefinition(character)) return;
+  const value = await learningApi<LearningReply>("/learning-help/character", { ...body, cached_only: true }, signal);
+  if (!signal.aborted) saveCharacterDefinition(character, value);
+}
+
 /** Shares accepted definition work across panel remounts without cancelling its durable server write. */
 export function loadCharacterDefinition(owner: string, character: string, body: unknown): Promise<LearningReply> {
   const cached = readCharacterDefinition(character);
