@@ -75,3 +75,6 @@ export function helpContext(page: LearningPage, actions: string[]) {
     exercise_id: page.exercise_id, attempt_id: page.attempt_id,
     content: page.content, actions: actions.slice(-12) };
 }
+
+/** Pages the backend's learning-help allowlist accepts (LearningHelpService). */
+export const LEARNING_HELP_PAGES = ["/", "/translate", "/sentences", "/listening", "/practice", "/concepts", "/grammar", "/reviews", "/vocabulary", "/progress", "/study"];

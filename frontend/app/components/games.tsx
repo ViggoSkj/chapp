@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useAccount } from "./account";
 import { ExploreText, useLearningPage, useLearningSupport } from "./learning-support";
 import { api } from "../lib/api";
-import s from "../grammar/grammar.module.css";
+import s from "../(classic)/grammar/grammar.module.css";
 
 const games = [
   ["story","reading","Order a mini-story"], ["roles","reading","Who did what?"], ["proof","reading","Find the evidence"],

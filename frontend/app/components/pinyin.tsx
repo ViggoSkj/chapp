@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 
-export function Pinyin({ text, className }: { text?: string; className?: string }) {
+export function Pinyin({ text, className, buttonClassName = "button secondary" }: { text?: string; className?: string; buttonClassName?: string }) {
   const [shown, setShown] = useState(false);
   if (!text?.trim()) return null;
   return <span className="pinyin-disclosure">
-    <button type="button" className="button secondary" aria-expanded={shown}
+    <button type="button" className={buttonClassName} aria-expanded={shown}
       onClick={() => setShown(!shown)}>{shown ? "Hide pinyin" : "Show pinyin"}</button>
     {shown && <span className={className} lang="zh-Latn-pinyin"> {text}</span>}
   </span>;

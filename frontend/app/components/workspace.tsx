@@ -12,7 +12,7 @@ const navigationGroups = [
     { id: "practice", title: "Daily Q&A", icon: "spark" },
     { id: "games", title: "Random learning", icon: "spark" },
     { id: "grammar", title: "Grammar practice", icon: "book" },
-    { id: "translate", title: "Translation workbench", icon: "book" },
+    { id: "translate", title: "Translate", icon: "book" },
     { id: "listening", title: "Listening", icon: "sound" },
     { id: "concepts", title: "Concepts", icon: "cards" },
   ] },
@@ -29,7 +29,7 @@ const navigationGroups = [
   ] },
 ];
 
-const overviewLink = { id: "", title: "Overview", icon: "grid" };
+const overviewLink = { id: "", title: "Today", icon: "grid" };
 const navigation = [overviewLink, ...navigationGroups.flatMap(group => group.items)];
 
 function NavigationLink({ item, pathname }: {

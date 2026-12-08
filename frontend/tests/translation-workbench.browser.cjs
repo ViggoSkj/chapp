@@ -16,10 +16,10 @@ async function main() {
     await page.getByLabel("Password").fill(WORKBENCH_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.waitForURL(origin + "/translate");
-    await page.getByText(/^Level \d+ · \d+ XP/).waitFor();
-    await page.getByRole("button", { name: "Generate sentence", exact: true }).click();
+    await page.getByRole("region", { name: "Your level" }).getByText(/^Level \d+$/).waitFor();
+    await page.getByRole("button", { name: "Generate a sentence", exact: true }).click();
     await page.getByRole("textbox", { name: /Your English translation/ }).fill(WORKBENCH_ANSWER);
-    await page.getByRole("button", { name: "Submit for grading" }).click();
+    await page.getByRole("button", { name: "Check answer" }).click();
     await page.waitForURL(url => url.pathname === "/translate" && url.searchParams.has("attempt"),
       { timeout: 90000 });
     const id = new URL(page.url()).searchParams.get("attempt");
@@ -34,7 +34,7 @@ async function main() {
     assert.ok(grade, "The grading provider must have completed the assessment.");
     const award = await read("/xp/attempts/" + id);
     assert.equal(award.pending, false);
-    const expected = `This answer earned ${award.amount} XP`;
+    const expected = `+${award.amount} XP`;
     await page.getByText(expected, { exact: true }).waitFor();
     await page.reload();
     await page.getByText(expected, { exact: true }).waitFor();

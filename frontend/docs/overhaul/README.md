@@ -10,11 +10,42 @@ owner; open it in claude.ai).
 
 The [Chapp specification](../../../reports/Chapp%20overhaul%20decision%20plan.md) defines the eight exercises, grading, learning library, Review inbox, XP, assistant, and backend contracts. These boards show how those features fit together on screen. They use sample data. The [research report](../../../reports/Chapp%20app%20overhaul%20plan.md) records the source audit and design rationale.
 
-## Initial staging release
+## Implementation: moving pages onto the Workbench, one at a time
 
-Open **Translation workbench** in the Practice navigation or visit `/translate`. The real Neuron login opens the learner's account. Generation and submission use the existing translation service. A saved attempt reopens by URL, including its grade, optional reflection and the award returned by `/xp/attempts/{id}`. The entry screen reads the level and daily XP from `/xp`. The established practice, grammar, listening and vocabulary routes remain available at their deployed addresses.
+The app has two root layouts while pages move over:
 
-The other redesign boards are kept in `app/_boards/`, a Next.js private folder, with sample data in `app/lib/mock/`. They can be used to implement later routes.
+- `app/(workbench)/` uses the board's styles (`app/play.css`, kept in step with
+  `practice-workbench/play.css`, plus `app/workbench.css` for live-only
+  additions), the shared sidebar with the real level card from `GET /xp`, and
+  the corner assistant. Live pages here: **Today** (`/`), **Daily Q&A**
+  (`/practice`) and **Translate** (`/translate`).
+- `app/(classic)/` keeps the old design (`globals.css` + `theme-playground.css`)
+  for every other page until it is rebuilt. Moving between the two groups is a
+  full page load, so the stylesheets never mix.
+
+To move another page: rebuild it from its board in `app/(workbench)/`, wire it to
+the API the classic page already uses, delete the classic route, and add it to
+`components/workbench/sidebar.tsx` (the sidebar lists only live routes).
+
+Shared pieces:
+
+- `components/use-sentence-practice.ts` holds all translation-practice behaviour
+  (daily plan, revisit queue, generation, submission, grading retries, audio,
+  saved attempts). The Workbench view `components/workbench/sentence-workbench.tsx`
+  and the classic `sentence-exercise.tsx` (Listening, Concepts, Sentences) both use it.
+- `LearningSupportProvider look="workbench"` draws the board's "Ask Mando"
+  assistant (`components/workbench/assistant.tsx`) on the real learning-help
+  stream, and puts the character card in the right rail (`<SelectedCharacter />`)
+  instead of a floating dialog.
+- `components/workbench/practice-parts.tsx`: reading line with one random font
+  per sentence, the XP banner from `GET /xp/attempts/{id}`, and the why-missed
+  box (chips and text are saved together as the attempt's reflection note).
+- Today shows only real data: `/xp` (goal, tracks, streak, rest days, pending
+  XP), `/progress`, `/goals`, the revisit queue and recent answers. Board items
+  with no backend yet (quests, Review inbox counts, editable daily goal) are left out.
+
+The remaining boards are in `app/_boards/` (a Next.js private folder, not
+routed) with sample data in `app/lib/mock/`, as the starting point for later pages.
 
 For the browser smoke test, use a disposable staging learner with eligible practice vocabulary and a grading provider. Set `WORKBENCH_ORIGIN`, `WORKBENCH_USERNAME`, `WORKBENCH_PASSWORD` and `WORKBENCH_ANSWER`, then run `node tests/translation-workbench.browser.cjs` with Playwright and Edge available. It signs in, generates a question, submits the given answer, and compares the reloaded grade and XP against the authenticated APIs.
 
