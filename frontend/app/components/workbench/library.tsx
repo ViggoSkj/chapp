@@ -1,0 +1,334 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ApiError, api } from "../../lib/api";
+import type { Strength } from "../../lib/mock/types";
+import { useAccount } from "../account";
+import { ChipToggle, Meter, PageHead, Seg, cx, strengthClass, useToggleList } from "../ui/kit";
+
+/** One skill summary from GET /library (backend LibrarySkillResponse). */
+type SkillSummary = {
+  skill: "reading" | "listening" | "writing"; tested: boolean;
+  encounters: number; produced: number; demonstrated: number; missed: number;
+  partial: number; assisted: number; inferred: number; reported: number;
+  last_practice_day: string | null;
+};
+
+/** One library use (backend LibraryUseResponse). */
+export type LibraryUse = {
+  id: string; form: string; reading: string | null; meaning: string | null;
+  kind: "character" | "word" | "pattern"; roles: string[]; groups: string[];
+  anki_linked: boolean; anki_eligible: boolean; manual: boolean;
+  practisable: boolean; unidentified: boolean; skills: SkillSummary[];
+};
+
+const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
+const GAPS = [["all", "All"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
+type Gap = (typeof GAPS)[number][0];
+const PAGE = 200;
+const MAX_PAGES = 25;
+const LIST_MAX = 30;
+const hanFont: React.CSSProperties = { fontFamily: "'Noto Sans SC', Rubik, sans-serif" };
+
+function skill(use: LibraryUse, name: SkillSummary["skill"]) {
+  return use.skills.find(s => s.skill === name);
+}
+
+/**
+ * The backend keeps graded-answer counts, not an FSRS recall estimate yet, so
+ * the bar is the share of graded answers that were right (partial counts half)
+ * and always shows as an estimate (striped). Untested skills are "not measured".
+ */
+function strength(s: SkillSummary | undefined): Strength {
+  if (!s || !s.tested) {
+    const seen = (s?.encounters ?? 0) + (s?.produced ?? 0);
+    return { p: null, estimate: false, sub: seen ? `Seen ${seen}× · never tested` : "Not tested yet" };
+  }
+  const graded = s.demonstrated + s.missed + s.partial + s.assisted;
+  const p = Math.round((s.demonstrated + s.partial / 2) / graded * 100);
+  return { p, estimate: true, sub: `${graded} graded ${graded === 1 ? "answer" : "answers"}${s.missed ? ` · ${s.missed} missed` : ""}` };
+}
+
+function weakest(use: LibraryUse) {
+  if (use.unidentified) return 999;
+  const ps = SKILLS.map(([k]) => strength(skill(use, k)).p).filter((p): p is number => p != null);
+  return ps.length ? Math.min(...ps) : 50;
+}
+
+function gapOk(use: LibraryUse, gap: Gap) {
+  if (gap === "all") return true;
+  if (use.unidentified) return false;
+  const [r, l, w] = SKILLS.map(([k]) => strength(skill(use, k)));
+  if (gap === "untested") return r.p == null && l.p == null && w.p == null;
+  if (gap === "weak") return [r, l, w].some(x => x.p != null && x.p < 50);
+  if (gap === "nowrite") return w.p == null;
+  return r.p != null && r.p >= 50 && l.p == null;
+}
+
+function source(use: LibraryUse) {
+  if (use.anki_linked && use.manual) return "Anki + added by you";
+  if (use.anki_linked) return use.anki_eligible ? "Anki" : "Anki (no longer in your reviewed cards)";
+  return "Added by you";
+}
+
+const splitTags = (text: string) => text.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+const failureText = (failure: unknown) =>
+  failure instanceof ApiError && failure.status === 409 ? "Another entry already has this form, reading and meaning."
+    : failure instanceof ApiError && failure.status === 400 ? "Check the form: it needs Chinese characters."
+      : failure instanceof Error ? failure.message : "Something went wrong. Please try again.";
+
+/** Loads every use, a page at a time (the API caps a page at 200). */
+async function loadAll(): Promise<LibraryUse[]> {
+  const all: LibraryUse[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}`);
+    all.push(...batch);
+    if (batch.length < PAGE) break;
+  }
+  return all;
+}
+
+function AddForm({ uses, onSaved, onClose }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void }) {
+  const [form, setForm] = useState("");
+  const [reading, setReading] = useState("");
+  const [meaning, setMeaning] = useState("");
+  const [groups, setGroups] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState<LibraryUse | null>(null);
+  const same = form.trim() ? uses.filter(u => u.form === form.trim()) : [];
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!form.trim() || busy) return;
+    setBusy(true); setError(""); setSaved(null);
+    try {
+      const use = await api<LibraryUse>("/library/uses", {
+        form: form.trim(), reading: reading.trim() || null, meaning: meaning.trim() || null, groups: splitTags(groups),
+      });
+      onSaved(use); setSaved(use);
+      setForm(""); setReading(""); setMeaning("");
+    } catch (failure) { setError(failureText(failure)); }
+    finally { setBusy(false); }
+  };
+
+  return <form className="card" style={{ padding: 22, gap: 16, background: "#FFF7DB" }} onSubmit={submit}>
+    <div className="row between"><h2 className="h3">Add to library</h2><span className="small muted">Only the form is required</span></div>
+    <div className="grid g2" style={{ gap: 14 }}>
+      <label className="field">Form<input lang="zh-Hans" required placeholder="e.g. 还" value={form} onChange={e => setForm(e.target.value)} style={hanFont} /></label>
+      <label className="field">Reading <span className="muted" style={{ fontWeight: 500 }}>(optional)</span><input placeholder="e.g. huán" value={reading} onChange={e => setReading(e.target.value)} /></label>
+      <label className="field">Meaning <span className="muted" style={{ fontWeight: 500 }}>(optional)</span><input placeholder="e.g. return something" value={meaning} onChange={e => setMeaning(e.target.value)} /></label>
+      <label className="field">Groups <span className="muted" style={{ fontWeight: 500 }}>(optional, comma-separated)</span><input placeholder="e.g. travel, this week" value={groups} onChange={e => setGroups(e.target.value)} /></label>
+    </div>
+    {same.length > 0 && <div className="stack" style={{ gap: 8 }}>
+      <b className="small">Already in your library for {form.trim()}:</b>
+      <ul className="list">{same.map(u => <li key={u.id}><span className="hz" lang="zh-Hans" style={{ fontSize: 22, fontWeight: 700 }}>{u.form}</span><span className="py">{u.reading ?? "—"}</span><span className="grow">{u.meaning ?? "meaning not chosen yet"}{u.roles.length ? ` · ${u.roles.join(", ")}` : ""}</span></li>)}</ul>
+      <span className="small muted">Adding the same form, reading and meaning returns that entry and merges the groups.</span>
+    </div>}
+    {error && <p className="small" role="alert" style={{ color: "#B3123A", fontWeight: 600 }}>{error}</p>}
+    {saved && <p className="small" role="status"><b lang="zh-Hans">{saved.form}</b> is in your library.</p>}
+    <div className="actionbar"><span className="small muted">A later Anki match joins this entry and keeps your tags and history.</span><div className="row">
+      <button className="btn sm ghost" type="button" onClick={onClose}>Close</button>
+      <button className="btn sm blue" type="submit" disabled={busy || !form.trim()}>{busy ? "Adding…" : "Add"}</button>
+    </div></div>
+  </form>;
+}
+
+function EditForm({ use, onSaved, onCancel }: { use: LibraryUse; onSaved: (use: LibraryUse) => void; onCancel: () => void }) {
+  const [reading, setReading] = useState(use.reading ?? "");
+  const [meaning, setMeaning] = useState(use.meaning ?? "");
+  const [groups, setGroups] = useState(use.groups.join(", "));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true); setError("");
+    try {
+      onSaved(await api<LibraryUse>(`/library/uses/${use.id}`, {
+        reading: reading.trim() || null, meaning: meaning.trim() || null, groups: splitTags(groups),
+      }));
+    } catch (failure) { setError(failureText(failure)); }
+    finally { setBusy(false); }
+  };
+
+  return <form className="unres" style={{ gridColumn: "2 / -1", alignItems: "flex-end" }} onSubmit={submit} aria-label={`Edit ${use.form}`}>
+    <label className="field" style={{ flex: "1 1 120px", fontSize: 13 }}>Reading<input value={reading} placeholder="e.g. huán" onChange={e => setReading(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
+    <label className="field" style={{ flex: "2 1 180px", fontSize: 13 }}>Meaning<input value={meaning} placeholder="e.g. return something" onChange={e => setMeaning(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
+    <label className="field" style={{ flex: "2 1 160px", fontSize: 13 }}>Groups<input value={groups} placeholder="e.g. travel" onChange={e => setGroups(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
+    <div className="row" style={{ gap: 8 }}>
+      <button className="btn sm ghost" type="button" onClick={onCancel}>Cancel</button>
+      <button className="btn sm blue" type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+    </div>
+    {error && <span className="small" role="alert" style={{ flexBasis: "100%", color: "#B3123A" }}>{error}</span>}
+  </form>;
+}
+
+function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; editing: boolean; onEdit: () => void; onSaved: (use: LibraryUse) => void; onCancel: () => void }) {
+  const long = use.form.length > 2;
+  return <div className={editing ? "librow open" : "librow"}>
+    <div className={long ? "who long" : "who"}>
+      <span className={use.form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans">{use.form}</span>
+      <div className="stack" style={{ gap: 2, minWidth: 0 }}>
+        <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
+        <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
+        <span className="small muted">{source(use)}{use.groups.length ? ` · ${use.groups.join(", ")}` : ""}</span>
+      </div>
+    </div>
+    {editing ? <EditForm use={use} onSaved={onSaved} onCancel={onCancel} />
+      : <>
+        {!use.unidentified
+          ? <div className="evs">{SKILLS.map(([k, label]) => <Meter key={k} label={label} strength={strength(skill(use, k))} />)}</div>
+          : <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
+        <div className="act"><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
+      </>}
+  </div>;
+}
+
+export function LibraryPage() {
+  const { state, refresh: refreshAccount } = useAccount();
+  const [uses, setUses] = useState<LibraryUse[] | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState<string[] | null>(null);
+  const [gap, setGap] = useState<Gap>("all");
+  const [roles, toggleRole, setRoles] = useToggleList<string>();
+  const [groups, toggleGroup, setGroups] = useToggleList<string>();
+  const [view, setView] = useState<"list" | "grid">("list");
+  const [all, setAll] = useState(false);
+
+  const fetchAll = useCallback(() => loadAll().then(
+    list => { setUses(list); setError(""); },
+    (failure: unknown) => setError(failure instanceof Error ? failure.message : "Your library couldn’t load."),
+  ), []);
+  const reload = () => { setLoading(true); setError(""); void fetchAll().finally(() => setLoading(false)); };
+
+  useEffect(() => { if (state === "signed-in") void fetchAll(); }, [state, fetchAll]);
+
+  // Text search runs on the server: it matches forms, components, toneless
+  // pinyin and English meanings. Role, group and skill filters run here.
+  const query = q.trim();
+  useEffect(() => {
+    if (!query || state !== "signed-in") return;
+    let live = true;
+    const timer = setTimeout(() => {
+      api<LibraryUse[]>(`/library?query=${encodeURIComponent(query)}&limit=${PAGE}`).then(
+        hits => { if (live) setFound(hits.map(h => h.id)); },
+        () => { if (live) setFound([]); },
+      );
+    }, 250);
+    return () => { live = false; clearTimeout(timer); };
+  }, [query, state]);
+
+  const meta = useMemo(() => {
+    const list = uses ?? [];
+    return {
+      roles: [...new Set(list.flatMap(u => u.roles))].sort(),
+      groups: [...new Set(list.flatMap(u => u.groups))].sort(),
+      anki: list.filter(u => u.anki_linked).length,
+      own: list.filter(u => u.manual).length,
+      unidentified: list.filter(u => u.unidentified).length,
+      tested: list.filter(u => u.skills.some(s => s.tested)).length,
+    };
+  }, [uses]);
+
+  const saved = (use: LibraryUse) => {
+    setUses(list => list ? (list.some(u => u.id === use.id) ? list.map(u => (u.id === use.id ? use : u)) : [use, ...list]) : [use]);
+    setEditing(null);
+  };
+
+  if (state !== "signed-in") return <>
+    <PageHead eyebrow="Character library · Anki + your own additions" title="Everything you’ve met." />
+    <section className="card" style={{ padding: 28, gap: 12 }}>
+      {state === "loading" ? <p className="status" role="status">Checking your account…</p>
+        : state === "unavailable" ? <><p role="alert">Your account couldn’t be checked.</p><button className="btn" style={{ alignSelf: "flex-start" }} type="button" onClick={() => void refreshAccount()}>Try again</button></>
+        : state === "unlinked" ? <><h2 className="h2">Link your learner account</h2><p>Your login needs a learner account before your library is available.</p><Link className="btn" style={{ alignSelf: "flex-start" }} href="/connections">Account details</Link></>
+          : <><h2 className="h2">Sign in to see your library</h2><p>Your library lists every character, word and pattern from your reviewed Anki cards and the ones you add.</p><Link className="btn yel" style={{ alignSelf: "flex-start" }} href="/login">Sign in</Link></>}
+    </section>
+  </>;
+
+  const order = query && found ? new Map(found.map((id, i) => [id, i])) : null;
+  const hit = (uses ?? [])
+    .filter(u => (!order || order.has(u.id)) && gapOk(u, gap) && (!roles.length || roles.some(r => u.roles.includes(r))) && (!groups.length || groups.some(g => u.groups.includes(g))))
+    .sort((a, b) => order ? order.get(a.id)! - order.get(b.id)! : weakest(a) - weakest(b));
+  const countTxt = hit.length === 1 ? "1 use" : `${hit.length} uses`;
+  const relax: { t: string; drop: () => void }[] = [
+    ...(query ? [{ t: q, drop: () => setQ("") }] : []),
+    ...(gap !== "all" ? [{ t: GAPS.find(x => x[0] === gap)![1], drop: () => setGap("all") }] : []),
+    ...roles.map(r => ({ t: r, drop: () => setRoles(roles.filter(x => x !== r)) })),
+    ...groups.map(g => ({ t: g, drop: () => setGroups(groups.filter(x => x !== g)) })),
+  ];
+
+  return <>
+    <PageHead eyebrow="Character library · Anki + your own additions" title="Everything you’ve met.">
+      <button className="btn sm" type="button" disabled={loading} onClick={reload}>{loading && uses ? "Refreshing…" : "Refresh from Anki"}</button>
+      <button className="btn sm yel" type="button" onClick={() => setAdding(a => !a)}>{adding ? "Close" : "Add to library"}</button>
+    </PageHead>
+    {error && <div className="toast" role="alert" style={{ background: "#FFD2DE" }}><b>Couldn’t load your library.</b><span className="grow">{error}</span><button className="btn sm" type="button" onClick={reload}>Try again</button></div>}
+    {!uses ? !error && <section className="card" style={{ padding: 28 }} aria-busy="true"><p className="small muted">Loading your library…</p></section> : <div className="work">
+      <div className="stack" style={{ gap: 20 }}>
+        {adding && <AddForm uses={uses} onSaved={saved} onClose={() => setAdding(false)} />}
+        <section className="card" style={{ padding: 22, gap: 16 }}>
+          <label className="field">Search characters, words and patterns<input lang="zh-Hans" placeholder="还 · huan · return · 一边…一边…" value={q} onChange={e => setQ(e.target.value)} style={{ ...hanFont, fontSize: 20 }} /></label>
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="row" style={{ gap: 8 }}><span className="lbl" style={{ minWidth: 96 }}>Skill history</span><Seg label="Skill history" options={GAPS} value={gap} onChange={setGap} /></div>
+            {meta.roles.length > 0 && <div className="row" style={{ gap: 8 }}><span className="lbl" style={{ minWidth: 96 }}>Role</span>{meta.roles.map(r => <ChipToggle key={r} on={roles.includes(r)} onClick={() => toggleRole(r)}>{r}</ChipToggle>)}</div>}
+            {meta.groups.length > 0 && <div className="row" style={{ gap: 8 }}><span className="lbl" style={{ minWidth: 96 }}>Groups</span>{meta.groups.map(g => <ChipToggle key={g} on={groups.includes(g)} onClick={() => toggleGroup(g)}>{g}</ChipToggle>)}</div>}
+          </div>
+        </section>
+        <div className="row between"><div className="row" style={{ gap: 14 }}><b>{countTxt}</b><span className="small muted">{order ? "Sorted by: best match" : "Sorted by: weakest skill first"}</span></div><Seg label="View" options={[["list", "List"], ["grid", "Grid"]]} value={view} onChange={setView} /></div>
+        {hit.length > 0 && view === "grid" && <>
+          <div className="row small" style={{ gap: "6px 16px", fontWeight: 600 }}><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = share of graded answers right</span>
+            {([["band-hi band-est", 85, "tested"], ["band-nm", 0, "not tested"]] as const).map(([cls, w, t]) => <span key={t} className={`row ${cls}`} style={{ gap: 6, flexWrap: "nowrap" }}><span className="mbar" style={{ width: 44, height: 8, borderWidth: 1.5 }}><i style={{ width: `${w}%` }} /></span>{t}</span>)}
+          </div>
+          <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
+            <span className="tpy">{u.reading ?? " "}</span><b className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans">{u.form}</b><span className="tm">{u.meaning ?? " "}</span>
+            {!u.unidentified
+              ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
+              : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
+          </div>)}</div>
+        </>}
+        {hit.length > 0 && view === "list" && <>
+          <div className="libhead" aria-hidden="true"><span>Entry</span><span>Reading</span><span>Listening</span><span>Writing</span><span /></div>
+          <div className="stack" style={{ gap: 12 }}>{(all ? hit : hit.slice(0, LIST_MAX)).map(u => <Row key={u.id} use={u} editing={editing === u.id} onEdit={() => setEditing(u.id)} onSaved={saved} onCancel={() => setEditing(null)} />)}</div>
+          {!all && hit.length > LIST_MAX && <div className="row center"><button className="btn sm" type="button" onClick={() => setAll(true)}>Show all {hit.length}</button></div>}
+        </>}
+        {hit.length === 0 && uses.length > 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
+          <b>No uses match all of these filters.</b>
+          <p className="small">Drop one to widen the search:</p>
+          <div className="row" style={{ gap: 8 }}>{relax.map(x => <button key={x.t} className="chipbtn" type="button" onClick={x.drop}>Remove “{x.t}”</button>)}</div>
+        </section>}
+        {uses.length === 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
+          <b>Your library is empty.</b>
+          <p className="small">Reviewed Anki cards appear here after you connect Anki and refresh. You can also add a character, word or pattern yourself.</p>
+          <div className="row" style={{ gap: 8 }}><Link className="btn sm" href="/connections">Connections</Link><button className="btn sm yel" type="button" onClick={() => setAdding(true)}>Add to library</button></div>
+        </section>}
+      </div>
+      <aside className="rail">
+        <section className="card" style={{ padding: 20, gap: 12 }}>
+          <h2 className="h3">How strong is it?</h2>
+          <p className="small">Each bar is the share of graded answers you got right in that skill. A partial answer counts half; an assisted one doesn’t count as right. Bars are striped until Chapp has a recall estimate for every skill.</p>
+          <div className="stack" style={{ gap: 8 }}>
+            <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
+            <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
+          </div>
+        </section>
+        <section className="card" style={{ padding: 20, gap: 12, background: "#DCE3FF" }}>
+          <h2 className="h3">Your library</h2>
+          <dl className="dl small" style={{ gridTemplateColumns: "minmax(0, 1fr) auto", gap: "6px 12px" }}>
+            <dt>Entries</dt><dd><b>{uses.length}</b></dd>
+            <dt>From Anki</dt><dd><b>{meta.anki}</b></dd>
+            <dt>Added by you</dt><dd><b>{meta.own}</b></dd>
+            <dt>Tested in any skill</dt><dd><b>{meta.tested}</b></dd>
+            {meta.unidentified > 0 && <><dt>Meaning not chosen</dt><dd><b>{meta.unidentified}</b></dd></>}
+          </dl>
+          <p className="small muted">Anki syncs reviewed cards only, when you sign in and when this page loads.</p>
+        </section>
+      </aside>
+    </div>}
+  </>;
+}
