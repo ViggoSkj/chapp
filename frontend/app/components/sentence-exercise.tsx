@@ -12,7 +12,7 @@ import { PracticeFocus } from "./practice-focus";
 import { planLabels, useSentencePractice, type Difficulty, type SentencePracticeOptions } from "./use-sentence-practice";
 import styles from "./language-practice.module.css";
 
-const cx = (names: string) => names.split(/s+/).map(name => styles[name] ?? name).join(" ");
+const cx = (names: string) => names.split(/\s+/).map(name => styles[name] ?? name).join(" ");
 
 export function SentenceExercise(options: SentencePracticeOptions) {
   const { practiceQueue = false, listeningPractice = false, conceptPractice = false, workbench = false } = options;
