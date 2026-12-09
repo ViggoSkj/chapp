@@ -96,6 +96,13 @@ p {
   z-index:20;
 }
 
+@media (width > 640px) {
+  .sidebar {
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+  }
+}
+
 .brand {
   display:flex;
   align-items:center;
