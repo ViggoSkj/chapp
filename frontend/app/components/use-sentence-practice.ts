@@ -18,13 +18,14 @@ import type { ConceptSelection } from "./practice-focus";
 // practice queue, saved attempts, generation, submission, grading and audio.
 // Old pages (listening, concepts, sentences) and the Workbench pages render it
 // differently; the behaviour lives here once.
-export type Question = { id: string; mandarin: string; difficulty: string; answer_language?: string; listening?: ListeningOptions | null };
+export type Question = { id: string; mandarin: string; difficulty: string; answer_language?: string; listening?: ListeningOptions | null; target_cue?: string | null };
 export type Answer = { id: string; exercise_id: string; text: string; submitted_at: string; dont_know?: boolean };
-export type Grade = { correctness: number; feedback: string; suggested_translation: string };
+export type Grade = { correctness: number; feedback: string; suggested_translation: string; target_grade?: { verdict: "demonstrated" | "missed" | "unassessed"; quote?: string | null } };
 export type Run = { id: string; state: string; result?: Grade; error_code?: string };
 export type Review = { answer: Answer; question: { id: string; content: { mandarin: string; english: string; pinyin: string }; difficulty: string; answer_language?: string; listening?: ListeningOptions | null }; assessments: Run[] };
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type PlanSlot = { kind: "reading" | "reverse" | "listening"; pattern_attempt_id?: string | null; review_number?: number | null };
+export type PatternReview = { attemptId: string; stage: number };
 type PreparedSound = { owner: string; id: string; work: Promise<CharacterAudio>; controller: AbortController };
 export const planLabels = { reading: "Mandarin → English", reverse: "English → Mandarin", listening: "Listening" };
 class ApiError extends Error {
@@ -48,13 +49,14 @@ async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promi
     const code = known.find(value => text.includes(value));
     if (text.includes("no-eligible-characters")) throw new ApiError("No reviewed characters are available. Refresh your Anki source or review some words first.", true);
     if (text.includes("insufficient-listening-vocabulary")) throw new ApiError("Your reviewed vocabulary is too small for a meaningful phrase. Keep reviewing words in Anki; characters won’t be repeated just to fill the length.", true);
+    if (text.includes("focus-no-natural-sentence")) throw new ApiError("A natural sentence could not be verified for this focus. Try a new round or change the difficulty.", true);
     if (text.includes("invalid-listening-content") || text.includes("no-natural-sentence")) throw new ApiError("A natural phrase could not be made with these settings. Adjust the difficulty or sentence length and try again.", true);
     if (text.includes("listening-length-mismatch")) throw new ApiError("The generated sentence did not fit your selected length. Please generate a new one.", true);
     if (text.includes("pattern-review-not-due")) throw new ApiError("This review is no longer due. Create a new daily plan to update your review block.", true);
+    if (text.includes("review-item-not-due")) throw new ApiError("This check is no longer due. Open Review for your current items.", true);
     if (text.includes("pattern-practice-repeated-prompt")) throw new ApiError("The follow-up repeated the original exercise. Try again for a fresh one.", true);
     if (text.includes("pattern-practice-requires-mistake")) throw new ApiError("Pattern practice is available after a graded mistake.", true);
     if (text.includes("focus-not-available")) throw new ApiError("Select active items. Saved words and phrases need to use characters you’ve reviewed in Anki.", true);
-    if (text.includes("focus-no-natural-sentence")) throw new ApiError("A natural sentence could not fit all the selected items. Try a smaller selection.", true);
     if (path === "/exercises" && text.includes("practice-work-outcome-uncertain")) throw new ApiError("The previous generation stopped before confirming a result. You can request a fresh sentence.", true);
     if (text.includes("invalid-listening-options")) throw new ApiError("Choose a supported length and character difficulty, then try again.", true);
     throw new ApiError(code ? `Practice unavailable: ${code}.` : `The request could not complete (${response.status}). Your saved submissions remain available in history.`, !!code);
@@ -63,9 +65,19 @@ async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promi
   return response.json() as Promise<T>;
 }
 
-export type SentencePracticeOptions = { workbench?: boolean; practiceQueue?: boolean; listeningPractice?: boolean; conceptPractice?: boolean };
+export type SentencePracticeOptions = {
+  workbench?: boolean;
+  practiceQueue?: boolean;
+  listeningPractice?: boolean;
+  conceptPractice?: boolean;
+  libraryFocus?: string;
+  initialKind?: PlanSlot["kind"];
+  reviewItem?: string;
+  patternReview?: PatternReview;
+};
 
-export function useSentencePractice({ practiceQueue = false, listeningPractice = false, conceptPractice = false, workbench = false }: SentencePracticeOptions) {
+export function useSentencePractice({ practiceQueue = false, listeningPractice = false, conceptPractice = false, workbench = false,
+  libraryFocus, initialKind = "reading", reviewItem, patternReview }: SentencePracticeOptions) {
   const { state, learner } = useAccount();
   const layout = useExerciseLayout();
   const pagePath = conceptPractice ? "/concepts" : listeningPractice ? "/listening" : practiceQueue ? "/practice" : workbench ? "/translate" : "/sentences";
@@ -79,7 +91,8 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
   const restoredPreview = useRef<{ key: string; id: string } | null>(null);
   const prefetched = useRef<{ key: string; id: string; promise: Promise<Question | null> } | null>(null);
   const focusRequest = useRef<{ key: string; id: string } | null>(null);
-  const [reverse, setReverse] = useState(false);
+  const [reverse, setReverse] = useState(initialKind === "reverse");
+  const [translateListening, setTranslateListening] = useState(initialKind === "listening");
   const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
   const [question, setQuestion] = useState<Question | null>(null);
   const [answer, setAnswer] = useState("");
@@ -251,12 +264,16 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
   const latestSettings = useRef(settingsKey);
   latestSettings.current = settingsKey;
   function generationBody(id: string, slot = planSlot) {
-    const listening = listeningPractice || slot?.kind === "listening";
+    const listening = listeningPractice || slot?.kind === "listening" || workbench && translateListening;
+    const writing = !listening && (slot ? slot.kind === "reverse" : reverse);
+    const activeReview = reviewItem && !review ? reviewItem : undefined;
     return {
       request_id: id,
       difficulty,
-      reverse: !listening && (slot ? slot.kind === "reverse" : reverse),
+      reverse: writing,
       ...(listening ? { listening: { length_level: lengthLevel, character_difficulty: characterDifficulty } } : {}),
+      ...(libraryFocus ? { focus: { entry_id: libraryFocus, mode: "required", cue: writing && !activeReview ? "show_form" : "hidden",
+        review_item_id: activeReview } } : {}),
     };
   }
   function prepareNext() {
@@ -276,6 +293,10 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
   }
 
   function requestQuestion(id: string, slot = planSlot) {
+    if (patternReview) {
+      return api<Question>(`/attempts/${patternReview.attemptId}/pattern-review`, { request_id: id, number: patternReview.stage });
+    }
+
     return slot?.pattern_attempt_id
       ? api<Question>(`/attempts/${slot.pattern_attempt_id}/pattern-review`, { request_id: id, number: slot.review_number })
       : api<Question>("/exercises", generationBody(id, slot));
@@ -412,7 +433,7 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
   async function generate(slot = planSlot, usePrefetch = true) {
     if (usePrefetch) stop();
     setBusy(slot?.pattern_attempt_id ? "Preparing your pattern review…" :
-      slot?.kind === "listening" || listeningPractice ? "Preparing listening practice…" : "Generating sentence…");
+      slot?.kind === "listening" || listeningPractice || translateListening ? "Preparing listening practice…" : "Generating sentence…");
     setError("");
     generationId.current ??= requestId();
     try {
@@ -578,7 +599,7 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
     }
   }
   const resetGeneration = useCallback(() => { generationId.current = null; }, []);
-  return { state, learner, layout, pagePath, owner, review, question, answer, setAnswer, history, failedQuestions, queueOffset, queueHasMore, queueLoading, queueError, loadFailedQuestions, shuffledPractice, shuffleMessage, busy, error, notice, ready, rate, setRate, playedQuestionId, historySearch, setHistorySearch, sound, minutes, setMinutes, plan, planIndex, planSlot, inPlan, planComplete, slideIndex, slide, reverse, setReverse, difficulty, setDifficulty, lengthLevel, setLengthLevel, characterDifficulty, setCharacterDifficulty, audioFirst, reverseQuestion, promptText, mandarinText, spokenIndex, completed, canPracticePattern, listen, stop, record, createPlan, clearExercise, endPlan, generate, generateFocus, submit, retry, openAttempt, revisit, nextSavedQuestion, practicePattern, resetGeneration,
+  return { state, learner, layout, pagePath, owner, review, question, answer, setAnswer, history, failedQuestions, queueOffset, queueHasMore, queueLoading, queueError, loadFailedQuestions, shuffledPractice, shuffleMessage, busy, error, notice, ready, rate, setRate, playedQuestionId, historySearch, setHistorySearch, sound, minutes, setMinutes, plan, planIndex, planSlot, inPlan, planComplete, slideIndex, slide, reverse, setReverse, translateListening, setTranslateListening, libraryFocus, reviewItem, patternReview, difficulty, setDifficulty, lengthLevel, setLengthLevel, characterDifficulty, setCharacterDifficulty, audioFirst, reverseQuestion, promptText, mandarinText, spokenIndex, completed, canPracticePattern, listen, stop, record, createPlan, clearExercise, endPlan, generate, generateFocus, submit, retry, openAttempt, revisit, nextSavedQuestion, practicePattern, resetGeneration,
     /** DOM refs the view attaches to focus headings and the plan button. */
     refs: { slideHeading, exerciseHeading, createPlanButton } };
 }

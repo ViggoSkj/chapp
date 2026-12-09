@@ -20,7 +20,7 @@ export type LibraryUse = {
   id: string; form: string; reading: string | null; meaning: string | null;
   kind: "character" | "word" | "pattern"; roles: string[]; groups: string[];
   anki_linked: boolean; anki_eligible: boolean; manual: boolean;
-  practisable: boolean; unidentified: boolean; skills: SkillSummary[];
+  practisable: boolean; unidentified: boolean; character_history?: boolean; skills: SkillSummary[];
 };
 
 export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
@@ -67,6 +67,7 @@ function gapOk(use: LibraryUse, gap: Gap) {
 }
 
 export function source(use: LibraryUse) {
+  if (use.character_history) return "Saved practice";
   if (use.anki_linked && use.manual) return "Anki + added by you";
   if (use.anki_linked) return use.anki_eligible ? "Anki" : "Anki (no longer in your reviewed cards)";
   return "Added by you";
@@ -175,16 +176,16 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
       <Link className={use.form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans" href={entryHref(use.form, use.id)} tabIndex={-1} aria-hidden="true" style={{ textDecoration: "none", color: "inherit" }}>{use.form}</Link>
       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
-        <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
+        <b style={{ fontSize: 15 }}>{use.character_history ? "Character history" : use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
         <span className="small muted">{source(use)}{use.groups.length ? ` · ${use.groups.join(", ")}` : ""}</span>
       </div>
     </div>
     {editing ? <EditForm use={use} onSaved={onSaved} onCancel={onCancel} />
       : <>
-        {!use.unidentified
+        {!use.unidentified || use.character_history
           ? <div className="evs">{SKILLS.map(([k, label]) => <Meter key={k} label={label} strength={strength(skill(use, k))} />)}</div>
           : <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
-        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
+        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link>{!use.character_history && <button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button>}</div>
       </>}
   </div>;
 }
@@ -234,7 +235,7 @@ export function LibraryPage() {
       groups: [...new Set(list.flatMap(u => u.groups))].sort(),
       anki: list.filter(u => u.anki_linked).length,
       own: list.filter(u => u.manual).length,
-      unidentified: list.filter(u => u.unidentified).length,
+      unidentified: list.filter(u => u.unidentified && !u.character_history).length,
       tested: list.filter(u => u.skills.some(s => s.tested)).length,
     };
   }, [uses]);
@@ -288,9 +289,9 @@ export function LibraryPage() {
           <div className="row small" style={{ gap: "6px 16px", fontWeight: 600 }}><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = share of graded answers right</span>
             {([["band-hi band-est", 85, "tested"], ["band-nm", 0, "not tested"]] as const).map(([cls, w, t]) => <span key={t} className={`row ${cls}`} style={{ gap: 6, flexWrap: "nowrap" }}><span className="mbar" style={{ width: 44, height: 8, borderWidth: 1.5 }}><i style={{ width: `${w}%` }} /></span>{t}</span>)}
           </div>
-          <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
+          <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && !u.character_history && "unres")} role="group" aria-label={u.character_history ? `${u.form}, character history` : u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
-            {!u.unidentified
+            {u.character_history ? <Link className="small" href={entryHref(u.form, u.id)}>Character history</Link> : !u.unidentified
               ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
               : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
           </div>)}</div>

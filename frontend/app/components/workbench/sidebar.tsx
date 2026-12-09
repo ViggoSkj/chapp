@@ -9,13 +9,12 @@ import { useLiveXp } from "./xp";
 
 type NavItem = { href: string; title: string };
 
-// Only routes that exist and use live data. Board-only pages (Review inbox,
-// Exercises, Session summary) join this list when their backend lands.
 const groups: { label: string; items: NavItem[] }[] = [
   { label: "Practice", items: [
     { href: "/", title: "Today" },
     { href: "/practice", title: "Daily Q&A" },
     { href: "/translate", title: "Translate" },
+    { href: "/reviews", title: "Review" },
     { href: "/grammar", title: "Grammar" },
     { href: "/listening", title: "Listening" },
     { href: "/concepts", title: "Concepts" },

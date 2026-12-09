@@ -7,11 +7,13 @@ import { useAccount } from "../account";
 import { SelectedCharacter } from "../learning-support";
 import { Pinyin } from "../pinyin";
 import { PageHead, PlayIcon, Seg } from "../ui/kit";
-import { planLabels, useSentencePractice, type Difficulty, type SentencePractice, type SentencePracticeRefs } from "../use-sentence-practice";
+import { planLabels, useSentencePractice, type Difficulty, type PatternReview, type SentencePractice, type SentencePracticeRefs } from "../use-sentence-practice";
 import { AttemptXp, ReadingLine, WhyMissed, whyChips } from "./practice-parts";
 import { useLiveXp } from "./xp";
 
 type Mode = "translate" | "daily";
+type PracticeKind = "reading" | "reverse" | "listening";
+type WorkbenchProps = { mode: Mode; libraryFocus?: string; initialKind?: PracticeKind; reviewItem?: string; patternReview?: PatternReview };
 
 const DIFFICULTIES = [["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]] as const;
 const DURATIONS = [[5, "5 min"], [10, "10 min"], [15, "15 min"], [20, "20 min"], [30, "30 min"]] as const;
@@ -27,8 +29,9 @@ function verdict(correctness: number) {
  * right rail, the corner assistant from the layout. All behaviour comes from
  * useSentencePractice, the same code the older pages run.
  */
-export function SentenceWorkbench({ mode }: { mode: Mode }) {
-  const { refs: { slideHeading: slideHeadingRef, exerciseHeading: exerciseHeadingRef, createPlanButton: planButtonRef }, ...p } = useSentencePractice(mode === "daily" ? { practiceQueue: true } : { workbench: true });
+export function SentenceWorkbench({ mode, libraryFocus, initialKind, reviewItem, patternReview }: WorkbenchProps) {
+  const { refs: { slideHeading: slideHeadingRef, exerciseHeading: exerciseHeadingRef, createPlanButton: planButtonRef }, ...p } =
+    useSentencePractice(mode === "daily" ? { practiceQueue: true } : { workbench: true, libraryFocus, initialKind, reviewItem, patternReview });
   const { refresh } = useLiveXp();
   const onXp = useCallback(() => refresh(), [refresh]);
 
@@ -64,12 +67,17 @@ export function SentenceWorkbench({ mode }: { mode: Mode }) {
 }
 
 function TranslateHead({ p }: { p: SentencePractice }) {
-  return <PageHead eyebrow="Translate" title={p.reverse ? "English → Mandarin" : "Mandarin → English"}>
-    <Seg label="Direction" options={[["zh-en", "中 → EN"], ["en-zh", "EN → 中"]] as const} value={p.reverse ? "en-zh" : "zh-en"}
-      onChange={value => { if (p.busy) return; p.setReverse(value === "en-zh"); p.resetGeneration(); }} />
-    <Seg label="Difficulty" options={DIFFICULTIES} value={p.difficulty}
-      onChange={(value: Difficulty) => { if (p.busy) return; p.setDifficulty(value); p.resetGeneration(); }} />
-    <button className="btn sm blue" type="button" disabled={!!p.busy || !p.ready} onClick={() => void p.generate()}>New sentence</button>
+  const kind = p.translateListening ? "listening" : p.reverse ? "reverse" : "reading";
+  const dueReview = p.reviewItem || p.patternReview;
+  return <PageHead eyebrow={dueReview ? "Review" : p.libraryFocus ? "Focused translation" : "Translate"}
+    title={kind === "listening" ? "Listen → English" : planLabels[kind]}>
+    {!dueReview && <Seg label="Direction" options={[["reading", "中 → EN"], ["listening", "Listen → EN"], ["reverse", "EN → 中"]] as const} value={kind}
+      onChange={value => { if (p.busy) return; p.setTranslateListening(value === "listening"); p.setReverse(value === "reverse"); p.resetGeneration(); }} />}
+    {!p.patternReview && <Seg label="Difficulty" options={DIFFICULTIES} value={p.difficulty}
+      onChange={(value: Difficulty) => { if (p.busy) return; p.setDifficulty(value); p.resetGeneration(); }} />}
+    {!dueReview && <button className="btn sm blue" type="button" disabled={!!p.busy || !p.ready} onClick={() => void p.generate()}>New sentence</button>}
+    {dueReview ? <Link className="btn sm" href="/reviews">Back to Review</Link>
+      : p.libraryFocus && <Link className="btn sm" href="/translate">Clear focus</Link>}
   </PageHead>;
 }
 
@@ -119,7 +127,8 @@ function PlanDone({ p }: { p: SentencePractice }) {
 function EmptyTranslate({ p }: { p: SentencePractice }) {
   return <section className="card" style={{ padding: 28, gap: 16 }}>
     <span className="eyebrow">Ready when you are</span>
-    <h2 className="h2">{p.reverse ? "Write an English sentence in Mandarin." : "Read a Mandarin sentence and say what it means."}</h2>
+    <h2 className="h2">{p.translateListening ? "Listen to Mandarin and write what it means." :
+      p.reverse ? "Write an English sentence in Mandarin." : "Read a Mandarin sentence and say what it means."}</h2>
     <p>Sentences are built from the characters you’ve reviewed in Anki. Your answer, grade and XP are saved to your account.</p>
     <button className="btn blue" type="button" style={{ alignSelf: "flex-start" }} disabled={!!p.busy || !p.ready} onClick={() => void p.generate()}>{p.busy || "Generate a sentence"}</button>
   </section>;
@@ -169,6 +178,11 @@ function Review({ p, onXp, next }: { p: SentencePractice; onXp: () => void; next
       <span className="grow"><b>Your answer is saved.</b> Grading is {run?.state ?? "pending"}; it hasn’t been counted as wrong.</span>
       <button className="btn sm" type="button" disabled={!!p.busy} onClick={() => void p.retry()}>Retry grading</button>
     </div>}
+    {grade?.target_grade && <p className="small">
+      {grade.target_grade.verdict === "demonstrated" ? "You demonstrated the focused use." :
+        grade.target_grade.verdict === "missed" ? "You missed the focused use." : "This answer left the focused use unassessed."}
+      {grade.target_grade.quote && <> <q>{grade.target_grade.quote}</q></>}
+    </p>}
     <div className="cmp">
       <div style={{ background: "#FFE3A1" }}><span className="lbl">You wrote</span><span style={{ fontWeight: 600 }} lang={p.reverseQuestion ? "zh-Hans" : "en"}>{review.answer.dont_know ? "Don’t know" : review.answer.text}</span></div>
       <div style={{ background: "#C9F3E7" }}><span className="lbl">Reference</span>
@@ -189,6 +203,7 @@ function Review({ p, onXp, next }: { p: SentencePractice; onXp: () => void; next
 }
 
 function NextButton({ p }: { p: SentencePractice }) {
+  if (p.reviewItem || p.patternReview) return <Link className="btn yel" href="/reviews">Back to Review</Link>;
   if (p.inPlan) return p.planComplete
     ? <button className="btn yel" type="button" disabled={!!p.busy} onClick={p.endPlan}>Finish daily plan</button>
     : <button className="btn yel" type="button" disabled={!!p.busy} onClick={() => void p.generate()}>Next question →</button>;
@@ -231,8 +246,10 @@ function TranslateCard({ p, headingRef, onXp }: { p: SentencePractice; headingRe
     <div className="split">
       <div className="stack" style={{ padding: 26, gap: 14, background: "#DCE3FF" }}>
         <h2 className="lbl" ref={headingRef} tabIndex={-1}>{p.reverseQuestion ? "English" : "Mandarin"}</h2>
-        {p.reverseQuestion ? <p className="prompt-en">{p.promptText}</p>
+        {p.audioFirst && !p.review ? <AudioControls p={p} />
+          : p.reverseQuestion ? <p className="prompt-en">{p.promptText}</p>
           : <ReadingLine key={q.id} text={p.promptText} revealed={!!p.review} activeIndex={p.spokenIndex} />}
+        {q.target_cue && <p className="small">Translate using <b lang="zh-Hans">{q.target_cue}</b>.</p>}
         <span className="badge b-new" style={{ alignSelf: "flex-start" }}>{q.difficulty}</span>
       </div>
       <div className="stack" style={{ padding: 26, gap: 14 }}><AnswerBox p={p} compact /></div>
@@ -281,7 +298,8 @@ function RecentAttempts({ p }: { p: SentencePractice }) {
 }
 
 /** Remounts the practice state when the signed-in learner changes. */
-export function SentenceWorkbenchPage({ mode }: { mode: Mode }) {
+export function SentenceWorkbenchPage(props: WorkbenchProps) {
   const { learner } = useAccount();
-  return <SentenceWorkbench key={learner?.chapp_user_id ?? "guest"} mode={mode} />;
+  const key = [learner?.chapp_user_id, props.libraryFocus, props.initialKind, props.reviewItem, props.patternReview?.attemptId, props.patternReview?.stage].join(":");
+  return <SentenceWorkbench key={key} {...props} />;
 }
