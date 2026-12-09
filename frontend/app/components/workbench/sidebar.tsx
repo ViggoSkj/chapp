@@ -24,7 +24,6 @@ const groups: { label: string; items: NavItem[] }[] = [
   { label: "Explore", items: [
     { href: "/library", title: "Library" },
     { href: "/study", title: "Study workspace" },
-    { href: "/vocabulary", title: "Vocabulary" },
     { href: "/progress", title: "Progress" },
     { href: "/roadmap", title: "Roadmap" },
   ] },

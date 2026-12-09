@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Vocabulary was replaced by the character Library.
+  async redirects() {
+    return [{ source: "/vocabulary", destination: "/library", permanent: false }];
+  },
   async rewrites() {
     const backend = process.env.CHAP_BACKEND_ORIGIN;
     if (!backend) return [];

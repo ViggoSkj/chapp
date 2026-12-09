@@ -10,7 +10,7 @@ repository's Linux release builder and hosted behind Nginx and Neuron.
 
 The frontend provides /login, a signed-in header, sign-out, live account and Anki
 status on /connections, and the existing authenticated sentence/history flows.
-Overview and Progress use saved practice aggregates. Vocabulary reads reviewed expressions from Anki. Only Anki Reviews remains labelled demo data. Listening is live.
+Overview and Progress use saved practice aggregates. The character Library (/library) replaced Vocabulary; /vocabulary redirects there. Only Anki Reviews remains labelled demo data. Listening is live.
 
 Configure the Next.js server with CHAP_AUTH_ORIGIN (the internal Neuron origin)
 and CHAP_PUBLIC_ORIGIN (the browser-facing origin). The deployed values are
@@ -106,7 +106,7 @@ frontend on port 3010 and run it with Playwright available through Node resoluti
 It uses LEARNING_TEST_ORIGIN and LEARNING_TEST_OUTPUT like the other browser tests.
 
 
-## Personalized practice and live Vocabulary
+## Personalized practice
 
 New sentences give extra emphasis to eligible characters from recent incorrect,
 partly correct, or "Don't know" answers. Successful answers reduce that emphasis.

@@ -1,0 +1,44 @@
+/* Temporary: the Workbench sidebar on pages that still live in app/(classic).
+   These copy the sidebar rules from play.css (which mirrors the design board),
+   scoped to .sb so they never restyle the classic page content.
+   Delete this file once the last classic page moves to the Workbench. */
+html{scrollbar-gutter:stable}
+.classic-frame{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start}
+.classic-frame>.content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;align-self:stretch}
+
+.sb{flex:1 1 220px;max-width:250px;background:#fff;border-right:2px solid #1B1F3B;padding:24px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;color:#1B1F3B;font-family:Rubik,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.sb *{box-sizing:border-box}
+.sb a{color:inherit}
+.sb p{margin:0;color:#474C74}
+.sb .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;text-decoration:none;letter-spacing:-.02em}
+.sb .lmark{width:42px;height:42px;border-radius:12px;background:#FFC531;border:2px solid #1B1F3B;box-shadow:3px 3px 0 #1B1F3B;display:grid;place-items:center;font-family:"Noto Sans SC",sans-serif;font-weight:700;font-size:22px;transform:rotate(-4deg);transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.sb .logo:hover .lmark{animation:sb-wiggle .5s ease-in-out}
+.sb .sbnav{display:flex;flex-direction:column;gap:4px}
+.sb .sbnav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:2px solid transparent;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.sb .sbnav a:hover{border-color:#1B1F3B}
+.sb .sbnav a.on{background:#1B1F3B;color:#fff;box-shadow:3px 3px 0 #3557FF}
+.sb .sblbl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#474C74;padding:14px 14px 4px}
+.sb .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.sb .between{justify-content:space-between}
+.sb .small{font-size:14px}
+.sb .muted{color:#474C74}
+.sb .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid #1B1F3B;background:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.sb .chip.or{background:#FFE6D2}
+.sb .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;border:2px solid #1B1F3B;background:#fff;color:#1B1F3B;font:700 16px Rubik,sans-serif;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #1B1F3B;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.sb .btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #1B1F3B}
+.sb .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1B1F3B}
+.sb .btn:disabled{cursor:default}
+.sb .btn.yel{background:#FFC531}
+.sb .btn.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+.sb .xpcard{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:16px;border:2px solid #1B1F3B;border-radius:18px;background:#FFF7DB;box-shadow:3px 3px 0 #1B1F3B}
+/* globals.css also has a .bar (chart columns), so reset what it sets. */
+.sb .bar{position:static;width:auto;height:22px;border:2px solid #1B1F3B;border-radius:999px;background:#fff;overflow:hidden;transition:none}
+.sb .bar i{display:block;height:100%;background:#19C39A;border-right:2px solid #1B1F3B}
+.sb .bar.or i{background:#FF7A1A}
+@keyframes sb-wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (max-width:760px){
+  .sb{max-width:none;border-right:0;border-bottom:2px solid #1B1F3B;position:static;height:auto;overflow:visible;scrollbar-gutter:auto}
+  .sb .sbnav{flex-direction:row;flex-wrap:wrap}
+  .sb .sblbl{display:none}
+  .sb .xpcard{margin-top:0}
+}

@@ -2,67 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AccountMenu } from "./account";
+import { Suspense } from "react";
 import { UsageObserver } from "./usage-observer";
+import { WorkbenchSidebar } from "./workbench/sidebar";
 import { Icon } from "./icons";
 import { sections } from "../lib/demo";
 
-const navigationGroups = [
-  { label: "Practice", items: [
-    { id: "practice", title: "Daily Q&A", icon: "spark" },
-    { id: "games", title: "Random learning", icon: "spark" },
-    { id: "grammar", title: "Grammar practice", icon: "book" },
-    { id: "translate", title: "Translate", icon: "book" },
-    { id: "listening", title: "Listening", icon: "sound" },
-    { id: "concepts", title: "Concepts", icon: "cards" },
-  ] },
-  { label: "Explore", items: [
-    { id: "vocabulary", title: "Vocabulary", icon: "book" },
-    { id: "study", title: "Study workspace", icon: "cards" },
-    { id: "progress", title: "Progress", icon: "chart" },
-    { id: "roadmap", title: "Learning roadmap", icon: "book" },
-  ] },
-  { label: "Manage", items: [
-    { id: "connections", title: "Connections", icon: "plug" },
-    { id: "usage", title: "Usage", icon: "chart" },
-    { id: "reviews", title: "Anki reviews", icon: "cards", demo: true },
-  ] },
-];
-
-const overviewLink = { id: "", title: "Today", icon: "grid" };
-const navigation = [overviewLink, ...navigationGroups.flatMap(group => group.items)];
-
-function NavigationLink({ item, pathname }: {
-  item: { id: string; title: string; icon: string; demo?: boolean };
-  pathname: string;
-}) {
-  const href = `/${item.id}`;
-  const active = pathname === href;
-
-  return <Link href={href} className={`nav-link ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>
-    <Icon name={item.icon} />
-    <span>{item.title}</span>
-    {item.demo && <small className="nav-demo">Demo</small>}
-  </Link>;
-}
-
+// Pages still on the old design share the Workbench sidebar, so navigation looks
+// the same everywhere while each page waits to move to app/(workbench).
 export function Workspace({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isDemoPage = ["/reviews"].includes(pathname);
-  return <div className="workspace"><UsageObserver />
-    <aside className="sidebar">
-      <Link href="/" className="brand" aria-label="Mando home"><span className="brand-mark" lang="zh">文</span><span>mando<span className="brand-dot">.</span><small>A LITTLE EVERY DAY</small></span></Link>
-      <div className="workspace-label">MY LEARNING SPACE</div>
-      <nav aria-label="Main navigation">
-        <NavigationLink item={overviewLink} pathname={pathname} />
-        {navigationGroups.map(group => <div className="nav-group" role="group" aria-label={group.label} key={group.label}>
-          <div className="nav-group-label" aria-hidden="true">{group.label}</div>
-          {group.items.map(item => <NavigationLink key={item.id} item={item} pathname={pathname} />)}
-        </div>)}
-      </nav>
-      <div className="sidebar-bottom"><div className="small-note"><Icon name="leaf" size={21} /><strong>Small steps. Real progress.</strong><p>Every word brings you a little closer.</p><span lang="zh">慢慢来，比较快。</span></div><div className="profile"><span className="avatar">V</span><div><strong>My Mandarin journey</strong><small>Personal workspace</small></div><span className="profile-dot" /></div></div>
-    </aside>
-    <div className="main-wrap"><header className="topbar"><div className="breadcrumb">My workspace <span>/</span> <strong>{navigation.find(n => `/${n.id}` === pathname)?.title ?? (pathname === "/login" ? "Sign in" : "Overview")}</strong></div><div className="topbar-right"><AccountMenu /><span className="header-divider" /><span className="language-label">简体中文 <Icon name="book" size={15} /></span></div></header><main id="main-content">{isDemoPage && <div className="page-demo-banner" role="note"><span className="demo-sticker">DEMO</span><span>Sample content and practice · not your live study data.</span></div>}{children}</main><footer><span>Made for your Mandarin journey.</span><span>一点一滴 · One step at a time</span></footer></div>
+  return <div className="classic-frame"><UsageObserver />
+    <Suspense fallback={<aside className="sb" />}><WorkbenchSidebar /></Suspense>
+    <div className="content"><main id="main-content">{isDemoPage && <div className="page-demo-banner" role="note"><span className="demo-sticker">DEMO</span><span>Sample content and practice · not your live study data.</span></div>}{children}</main></div>
   </div>;
 }
 

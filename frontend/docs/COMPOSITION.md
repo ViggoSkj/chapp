@@ -36,7 +36,6 @@ compose feature components rather than establishing another application session.
 | `/practice` | [SentenceExercise](../app/components/sentence-exercise.tsx) | Daily plan and failed-question queue |
 | `/sentences` | [SentenceExercise](../app/components/sentence-exercise.tsx) | Reading and translation practice |
 | `/listening` | [SentenceExercise](../app/components/sentence-exercise.tsx) | Shared workflow with listening settings |
-| `/vocabulary` | [Vocabulary](../app/components/vocabulary.tsx) | Reviewed Anki expressions |
 | `/progress` | [Progress](../app/components/progress.tsx) | Saved activity and assessment aggregates |
 | `/connections` | [Connections](../app/components/connections.tsx) | Account and read-only Anki status |
 | `/usage` | [UsageReport](../app/components/usage-report.tsx) | Administrator analytics and JSON export |

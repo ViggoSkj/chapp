@@ -1,5 +1,4 @@
 export const sections = [
-  { id: "vocabulary", title: "Vocabulary", icon: "book", description: "Your growing collection of Mandarin words. Browse characters, pinyin, meanings, and how well you remember each word.", color: "sage", metric: "1,248", unit: "words in your collection", action: "Explore vocabulary" },
   { id: "reviews", title: "Anki reviews", icon: "cards", description: "A little repetition goes a long way. See your decks, upcoming reviews, and the words that could use another look.", color: "peach", metric: "24", unit: "cards ready to review", action: "View your reviews" },
   { id: "progress", title: "Your progress", icon: "chart", description: "See the bigger picture. Follow your study habits, vocabulary growth, retention, and progress toward your next milestone.", color: "lavender", metric: "12", unit: "day learning streak", action: "See your progress" },
   { id: "practice", title: "Daily practice", icon: "spark", description: "Make Mandarin part of your day. Practice useful expressions and recall words in a short, focused study session.", color: "butter", metric: "5 min", unit: "to build a little momentum", action: "Start practicing" },

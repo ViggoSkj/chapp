@@ -11,7 +11,10 @@ function configuration(request, settings) {
   const publicUrl = new URL(origin);
   const backendUrl = new URL(backend);
   if (![publicUrl, backendUrl].every(url => ["http:", "https:"].includes(url.protocol) && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash)) return null;
-  if (request.headers.get("Origin") !== publicUrl.origin || request.headers.get("X-Chapp-Request") !== "1") return false;
+  // Development only: lets a local dev server (e.g. http://localhost:3000) sign in against a remote Neuron.
+  const devBrowserOrigin = process.env.NODE_ENV !== "production" ? settings.devBrowserOrigin ?? process.env.CHAP_DEV_BROWSER_ORIGIN : undefined;
+  const browserOrigin = devBrowserOrigin ? new URL(devBrowserOrigin).origin : publicUrl.origin;
+  if (request.headers.get("Origin") !== browserOrigin || request.headers.get("X-Chapp-Request") !== "1") return false;
   return { publicUrl, backendUrl };
 }
 

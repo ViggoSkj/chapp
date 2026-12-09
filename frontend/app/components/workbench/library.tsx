@@ -8,7 +8,7 @@ import { useAccount } from "../account";
 import { ChipToggle, Meter, PageHead, Seg, cx, strengthClass, useToggleList } from "../ui/kit";
 
 /** One skill summary from GET /library (backend LibrarySkillResponse). */
-type SkillSummary = {
+export type SkillSummary = {
   skill: "reading" | "listening" | "writing"; tested: boolean;
   encounters: number; produced: number; demonstrated: number; missed: number;
   partial: number; assisted: number; inferred: number; reported: number;
@@ -23,15 +23,15 @@ export type LibraryUse = {
   practisable: boolean; unidentified: boolean; skills: SkillSummary[];
 };
 
-const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
+export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
 const GAPS = [["all", "All"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
 type Gap = (typeof GAPS)[number][0];
 const PAGE = 200;
 const MAX_PAGES = 25;
 const LIST_MAX = 30;
-const hanFont: React.CSSProperties = { fontFamily: "'Noto Sans SC', Rubik, sans-serif" };
+export const hanFont: React.CSSProperties = { fontFamily: "'Noto Sans SC', Rubik, sans-serif" };
 
-function skill(use: LibraryUse, name: SkillSummary["skill"]) {
+export function skill(use: LibraryUse, name: SkillSummary["skill"]) {
   return use.skills.find(s => s.skill === name);
 }
 
@@ -40,7 +40,7 @@ function skill(use: LibraryUse, name: SkillSummary["skill"]) {
  * the bar is the share of graded answers that were right (partial counts half)
  * and always shows as an estimate (striped). Untested skills are "not measured".
  */
-function strength(s: SkillSummary | undefined): Strength {
+export function strength(s: SkillSummary | undefined): Strength {
   if (!s || !s.tested) {
     const seen = (s?.encounters ?? 0) + (s?.produced ?? 0);
     return { p: null, estimate: false, sub: seen ? `Seen ${seen}× · never tested` : "Not tested yet" };
@@ -66,14 +66,17 @@ function gapOk(use: LibraryUse, gap: Gap) {
   return r.p != null && r.p >= 50 && l.p == null;
 }
 
-function source(use: LibraryUse) {
+export function source(use: LibraryUse) {
   if (use.anki_linked && use.manual) return "Anki + added by you";
   if (use.anki_linked) return use.anki_eligible ? "Anki" : "Anki (no longer in your reviewed cards)";
   return "Added by you";
 }
 
-const splitTags = (text: string) => text.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
-const failureText = (failure: unknown) =>
+/** The character page for a form, optionally opened on one use. */
+export const entryHref = (form: string, useId?: string) => `/library/${encodeURIComponent(form)}${useId ? `?use=${useId}` : ""}`;
+
+export const splitTags =(text: string) => text.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+export const failureText = (failure: unknown) =>
   failure instanceof ApiError && failure.status === 409 ? "Another entry already has this form, reading and meaning."
     : failure instanceof ApiError && failure.status === 400 ? "Check the form: it needs Chinese characters."
       : failure instanceof Error ? failure.message : "Something went wrong. Please try again.";
@@ -89,8 +92,8 @@ async function loadAll(): Promise<LibraryUse[]> {
   return all;
 }
 
-function AddForm({ uses, onSaved, onClose }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void }) {
-  const [form, setForm] = useState("");
+export function AddForm({ uses, onSaved, onClose, presetForm, title = "Add to library" }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void; presetForm?: string; title?: string }) {
+  const [form, setForm] = useState(presetForm ?? "");
   const [reading, setReading] = useState("");
   const [meaning, setMeaning] = useState("");
   const [groups, setGroups] = useState("");
@@ -108,13 +111,13 @@ function AddForm({ uses, onSaved, onClose }: { uses: LibraryUse[]; onSaved: (use
         form: form.trim(), reading: reading.trim() || null, meaning: meaning.trim() || null, groups: splitTags(groups),
       });
       onSaved(use); setSaved(use);
-      setForm(""); setReading(""); setMeaning("");
+      setForm(presetForm ?? ""); setReading(""); setMeaning("");
     } catch (failure) { setError(failureText(failure)); }
     finally { setBusy(false); }
   };
 
   return <form className="card" style={{ padding: 22, gap: 16, background: "#FFF7DB" }} onSubmit={submit}>
-    <div className="row between"><h2 className="h3">Add to library</h2><span className="small muted">Only the form is required</span></div>
+    <div className="row between"><h2 className="h3">{title}</h2><span className="small muted">Only the form is required</span></div>
     <div className="grid g2" style={{ gap: 14 }}>
       <label className="field">Form<input lang="zh-Hans" required placeholder="e.g. 还" value={form} onChange={e => setForm(e.target.value)} style={hanFont} /></label>
       <label className="field">Reading <span className="muted" style={{ fontWeight: 500 }}>(optional)</span><input placeholder="e.g. huán" value={reading} onChange={e => setReading(e.target.value)} /></label>
@@ -135,7 +138,7 @@ function AddForm({ uses, onSaved, onClose }: { uses: LibraryUse[]; onSaved: (use
   </form>;
 }
 
-function EditForm({ use, onSaved, onCancel }: { use: LibraryUse; onSaved: (use: LibraryUse) => void; onCancel: () => void }) {
+export function EditForm({ use, onSaved, onCancel, card = false }: { use: LibraryUse; onSaved: (use: LibraryUse) => void; onCancel: () => void; card?: boolean }) {
   const [reading, setReading] = useState(use.reading ?? "");
   const [meaning, setMeaning] = useState(use.meaning ?? "");
   const [groups, setGroups] = useState(use.groups.join(", "));
@@ -153,7 +156,7 @@ function EditForm({ use, onSaved, onCancel }: { use: LibraryUse; onSaved: (use: 
     finally { setBusy(false); }
   };
 
-  return <form className="unres" style={{ gridColumn: "2 / -1", alignItems: "flex-end" }} onSubmit={submit} aria-label={`Edit ${use.form}`}>
+  return <form className={card ? "card flat" : "unres"} style={card ? { padding: 18, gap: 12, flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" } : { gridColumn: "2 / -1", alignItems: "flex-end" }} onSubmit={submit} aria-label={`Edit ${use.form}`}>
     <label className="field" style={{ flex: "1 1 120px", fontSize: 13 }}>Reading<input value={reading} placeholder="e.g. huán" onChange={e => setReading(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
     <label className="field" style={{ flex: "2 1 180px", fontSize: 13 }}>Meaning<input value={meaning} placeholder="e.g. return something" onChange={e => setMeaning(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
     <label className="field" style={{ flex: "2 1 160px", fontSize: 13 }}>Groups<input value={groups} placeholder="e.g. travel" onChange={e => setGroups(e.target.value)} style={{ minHeight: 40, padding: "8px 12px" }} /></label>
@@ -169,7 +172,7 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
   const long = use.form.length > 2;
   return <div className={editing ? "librow open" : "librow"}>
     <div className={long ? "who long" : "who"}>
-      <span className={use.form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans">{use.form}</span>
+      <Link className={use.form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans" href={entryHref(use.form, use.id)} tabIndex={-1} aria-hidden="true" style={{ textDecoration: "none", color: "inherit" }}>{use.form}</Link>
       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
         <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
@@ -181,7 +184,7 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
         {!use.unidentified
           ? <div className="evs">{SKILLS.map(([k, label]) => <Meter key={k} label={label} strength={strength(skill(use, k))} />)}</div>
           : <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
-        <div className="act"><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
+        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
       </>}
   </div>;
 }
@@ -198,7 +201,7 @@ export function LibraryPage() {
   const [gap, setGap] = useState<Gap>("all");
   const [roles, toggleRole, setRoles] = useToggleList<string>();
   const [groups, toggleGroup, setGroups] = useToggleList<string>();
-  const [view, setView] = useState<"list" | "grid">("list");
+  const [view, setView] = useState<"list" | "grid">("grid");
   const [all, setAll] = useState(false);
 
   const fetchAll = useCallback(() => loadAll().then(
@@ -280,13 +283,13 @@ export function LibraryPage() {
             {meta.groups.length > 0 && <div className="row" style={{ gap: 8 }}><span className="lbl" style={{ minWidth: 96 }}>Groups</span>{meta.groups.map(g => <ChipToggle key={g} on={groups.includes(g)} onClick={() => toggleGroup(g)}>{g}</ChipToggle>)}</div>}
           </div>
         </section>
-        <div className="row between"><div className="row" style={{ gap: 14 }}><b>{countTxt}</b><span className="small muted">{order ? "Sorted by: best match" : "Sorted by: weakest skill first"}</span></div><Seg label="View" options={[["list", "List"], ["grid", "Grid"]]} value={view} onChange={setView} /></div>
+        <div className="row between"><div className="row" style={{ gap: 14 }}><b>{countTxt}</b><span className="small muted">{order ? "Sorted by: best match" : "Sorted by: weakest skill first"}</span></div><Seg label="View" options={[["grid", "Grid"], ["list", "List"]]} value={view} onChange={setView} /></div>
         {hit.length > 0 && view === "grid" && <>
           <div className="row small" style={{ gap: "6px 16px", fontWeight: 600 }}><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = share of graded answers right</span>
             {([["band-hi band-est", 85, "tested"], ["band-nm", 0, "not tested"]] as const).map(([cls, w, t]) => <span key={t} className={`row ${cls}`} style={{ gap: 6, flexWrap: "nowrap" }}><span className="mbar" style={{ width: 44, height: 8, borderWidth: 1.5 }}><i style={{ width: `${w}%` }} /></span>{t}</span>)}
           </div>
           <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
-            <span className="tpy">{u.reading ?? " "}</span><b className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans">{u.form}</b><span className="tm">{u.meaning ?? " "}</span>
+            <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
             {!u.unidentified
               ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
               : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
