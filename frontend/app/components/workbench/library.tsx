@@ -20,7 +20,7 @@ export type LibraryUse = {
   id: string; form: string; reading: string | null; meaning: string | null;
   kind: "character" | "word" | "pattern"; roles: string[]; groups: string[];
   anki_linked: boolean; anki_eligible: boolean; manual: boolean;
-  practisable: boolean; unidentified: boolean; skills: SkillSummary[];
+  practisable: boolean; unidentified: boolean; character_history?: boolean; skills: SkillSummary[];
 };
 
 export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
@@ -42,6 +42,9 @@ export function skill(use: LibraryUse, name: SkillSummary["skill"]) {
  */
 export function strength(s: SkillSummary | undefined): Strength {
   if (!s || !s.tested) {
+    if (s?.inferred) {
+      return { p: null, estimate: false, sub: `Familiarity from ${s.inferred} graded ${s.inferred === 1 ? "exercise" : "exercises"}` };
+    }
     const seen = (s?.encounters ?? 0) + (s?.produced ?? 0);
     return { p: null, estimate: false, sub: seen ? `Seen ${seen}× · never tested` : "Not tested yet" };
   }
@@ -81,15 +84,17 @@ export const failureText = (failure: unknown) =>
     : failure instanceof ApiError && failure.status === 400 ? "Check the form: it needs Chinese characters."
       : failure instanceof Error ? failure.message : "Something went wrong. Please try again.";
 
-/** Loads every use, a page at a time (the API caps a page at 200). */
-async function loadAll(): Promise<LibraryUse[]> {
-  const all: LibraryUse[] = [];
+/** Load visible uses. Search keeps the server's ranking and returns up to one page of visible matches. */
+export async function loadLibraryUses(query = ""): Promise<LibraryUse[]> {
+  const uses: LibraryUse[] = [];
+  const search = query ? `&query=${encodeURIComponent(query)}` : "";
   for (let page = 0; page < MAX_PAGES; page++) {
-    const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}`);
-    all.push(...batch);
+    const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}${search}`);
+    uses.push(...batch.filter(use => !use.character_history));
+    if (query && uses.length >= PAGE) return uses.slice(0, PAGE);
     if (batch.length < PAGE) break;
   }
-  return all;
+  return uses;
 }
 
 export function AddForm({ uses, onSaved, onClose, presetForm, title = "Add to library" }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void; presetForm?: string; title?: string }) {
@@ -204,7 +209,7 @@ export function LibraryPage() {
   const [view, setView] = useState<"list" | "grid">("grid");
   const [all, setAll] = useState(false);
 
-  const fetchAll = useCallback(() => loadAll().then(
+  const fetchAll = useCallback(() => loadLibraryUses().then(
     list => { setUses(list); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "Your library couldn’t load."),
   ), []);
@@ -219,7 +224,7 @@ export function LibraryPage() {
     if (!query || state !== "signed-in") return;
     let live = true;
     const timer = setTimeout(() => {
-      api<LibraryUse[]>(`/library?query=${encodeURIComponent(query)}&limit=${PAGE}`).then(
+      loadLibraryUses(query).then(
         hits => { if (live) setFound(hits.map(h => h.id)); },
         () => { if (live) setFound([]); },
       );
@@ -314,7 +319,7 @@ export function LibraryPage() {
       <aside className="rail">
         <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">How strong is it?</h2>
-          <p className="small">Each bar is the share of graded answers you got right in that skill. A partial answer counts half; an assisted one doesn’t count as right. Bars are striped until Chapp has a recall estimate for every skill.</p>
+          <p className="small">Bars show how often you got a specific use right when Chapp tested it. Partial answers count half. Assisted answers count zero.</p>
           <div className="stack" style={{ gap: 8 }}>
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
@@ -326,7 +331,7 @@ export function LibraryPage() {
             <dt>Entries</dt><dd><b>{uses.length}</b></dd>
             <dt>From Anki</dt><dd><b>{meta.anki}</b></dd>
             <dt>Added by you</dt><dd><b>{meta.own}</b></dd>
-            <dt>Tested in any skill</dt><dd><b>{meta.tested}</b></dd>
+            <dt>Directly tested uses</dt><dd><b>{meta.tested}</b></dd>
             {meta.unidentified > 0 && <><dt>Meaning not chosen</dt><dd><b>{meta.unidentified}</b></dd></>}
           </dl>
           <p className="small muted">Anki syncs reviewed cards only, when you sign in and when this page loads.</p>

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../../lib/api";
 import { useAccount } from "../account";
 import { Meter, strengthClass } from "../ui/kit";
-import { AddForm, EditForm, SKILLS, entryHref, hanFont, skill, strength, type LibraryUse, type SkillSummary } from "./library";
+import { AddForm, EditForm, SKILLS, entryHref, hanFont, loadLibraryUses, skill, strength, type LibraryUse, type SkillSummary } from "./library";
 
 const isHan = (c: string) => /\p{Script=Han}/u.test(c);
 const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -16,7 +15,7 @@ function counts(s: SkillSummary | undefined): [string, number][] {
   const rows: [string, number][] = [
     ["Seen or heard", s.encounters], ["Used in your answers", s.produced], ["Right", s.demonstrated],
     ["Partly right", s.partial], ["Right with help", s.assisted], ["Missed", s.missed],
-    ["Spotted in answer analysis", s.inferred], ["Marked as difficult by you", s.reported],
+    ["Exercises that showed familiarity", s.inferred], ["Marked as difficult by you", s.reported],
   ];
   return rows.filter(([, n]) => n > 0);
 }
@@ -56,9 +55,8 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
 
-  // Search matches the form and its component characters, so one request
-  // returns this entry's meanings and the words that contain it.
-  const load = useCallback(() => api<LibraryUse[]>(`/library?query=${encodeURIComponent(form)}&limit=200`).then(
+  // Search returns this entry's meanings and the words that contain it.
+  const load = useCallback(() => loadLibraryUses(form).then(
     list => { setHits(list); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "This entry couldn’t load."),
   ), [form]);
@@ -83,7 +81,7 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
       <span className={form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans" style={{ minWidth: 104, height: 104, fontSize: form.length > 2 ? 36 : form.length > 1 ? 48 : 64, background: "#FFC531", borderRadius: 26, padding: form.length > 1 ? "0 18px" : undefined, ...hanFont }}>{form}</span>
       <div className="stack" style={{ gap: 4 }}>
         {back}
-        <h1 className="title" style={{ fontSize: 38 }} lang="zh-Hans">{form}{hits && uses.length > 0 && <span className="muted" lang="en" style={{ fontSize: 20, fontWeight: 600, marginLeft: 10 }}>· {uses.length === 1 ? "1 meaning" : `${uses.length} meanings`}</span>}</h1>
+        <h1 className="title" style={{ fontSize: 38 }} lang="zh-Hans">{form}{uses.length > 0 && <span className="muted" lang="en" style={{ fontSize: 20, fontWeight: 600, marginLeft: 10 }}>· {uses.length === 1 ? "1 meaning" : `${uses.length} meanings`}</span>}</h1>
         <span className="small muted">Each meaning keeps its own history.
           {parts.length > 0 && <> Made of {parts.map((c, i) => <span key={c}>{i > 0 && " · "}<Link className="hz" lang="zh-Hans" href={entryHref(c)}>{c}</Link></span>)}.</>}
           {alsoIn.length > 0 && <> Also in {alsoIn.slice(0, 8).map((w, i) => <span key={w}>{i > 0 && " · "}<Link className="hz" lang="zh-Hans" href={entryHref(w)}>{w}</Link></span>)}{alsoIn.length > 8 && ` and ${alsoIn.length - 8} more`}.</>}
@@ -133,6 +131,12 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
               : <div className="grid g3" style={{ gap: 14 }}>{SKILLS.map(([k, label]) => <SkillCard key={k} use={cur} name={k} label={label} />)}</div>}
             <p className="small muted">Each bar is the share of graded answers you got right in that skill. A partial answer counts half; one you needed help with doesn’t count as right.</p>
           </section>
+          {cur.practisable && !cur.unidentified && cur.kind !== "pattern" && <section className="card flat" style={{ padding: 20, gap: 12 }}>
+            <h2 className="h3">Practice this use</h2>
+            <div className="row" style={{ gap: 8 }}>
+              {SKILLS.map(([name, label]) => <Link key={name} className="btn sm" href={`/translate?focus=${encodeURIComponent(cur.id)}&skill=${name}`}>{label}</Link>)}
+            </div>
+          </section>}
           <section className="card flat" style={{ padding: 20, gap: 10 }}>
             <h2 className="h3">Where this meaning comes from</h2>
             <ul className="list">
@@ -151,10 +155,6 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
           {alsoIn.length > 0 && <div className="stack" style={{ gap: 6 }}><span className="lbl">Words with it</span>
             <div className="row" style={{ gap: 8 }}>{alsoIn.map(w => <Link key={w} className="chipbtn" lang="zh-Hans" href={entryHref(w)} style={hanFont}>{w}</Link>)}</div></div>}
         </section>}
-        <section className="card" style={{ padding: 20, gap: 10, background: "#DCE3FF" }}>
-          <h2 className="h3">Coming to this page</h2>
-          <p className="small">Practice for one chosen meaning, the examples you’ve met, its answer history and XP per meaning. These need backend support that isn’t live yet.</p>
-        </section>
       </aside>
     </div>}
   </>;
