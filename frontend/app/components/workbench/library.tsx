@@ -21,7 +21,7 @@ export type LibraryUse = {
   kind: "character" | "word" | "pattern"; roles: string[]; groups: string[];
   anki_linked: boolean; anki_eligible: boolean; manual: boolean;
   practisable: boolean; unidentified: boolean; character_history?: boolean; skills: SkillSummary[];
-  /** XP from graded rounds that tested this use directly; null or missing when the backend couldn't compute XP. */
+  /** XP accumulated by this use: a round's full XP when it was tested, a share when it was in the sentence; null when unavailable. */
   xp?: number | null; xp_tracks?: { track: string; xp: number }[] | null;
 };
 
@@ -121,7 +121,7 @@ export const xpTracksText = (use: LibraryUse) => tracksText(use.xp_tracks);
 export function XpChip({ use, tile = false, style }: { use: LibraryUse; tile?: boolean; style?: React.CSSProperties }) {
   if (use.xp == null || use.unidentified) return null;
   const tracks = xpTracksText(use);
-  const label = `${use.xp} XP from graded rounds that tested this meaning${tracks ? `: ${tracks}` : ""}`;
+  const label = `${use.xp} XP from graded rounds with this meaning${tracks ? `: ${tracks}` : ""}`;
   return <span className={cx(tile ? "txp" : "xpchip", use.xp === 0 && "zero")} role="img" aria-label={label} title={label} style={style}>{use.xp} XP</span>;
 }
 
@@ -363,7 +363,7 @@ export function LibraryPage() {
           <div className="row small library-skill-key"><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing</span>
             <span className="row band-hi band-est"><span className="mbar" aria-hidden="true"><i style={{ width: "85%" }} /></span>Direct accuracy</span>
             <span className="row band-nm"><span className="mbar" aria-hidden="true" />Not directly tested</span>
-            <span className="row"><span className="xpchip" aria-hidden="true" style={{ minHeight: 20, padding: "0 8px", fontSize: 11, borderWidth: 1.5 }}>XP</span>earned by rounds that tested it</span>
+            <span className="row"><span className="xpchip" aria-hidden="true" style={{ minHeight: 20, padding: "0 8px", fontSize: 11, borderWidth: 1.5 }}>XP</span>earned by rounds it was in</span>
           </div>
           <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
@@ -401,7 +401,7 @@ export function LibraryPage() {
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
           </div>
-          <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}><span className="xpchip">130 XP</span><span className="small muted">XP from graded rounds that tested this meaning. Other words in the sentence get none of it.</span></div>
+          <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}><span className="xpchip">130 XP</span><span className="small muted">XP from graded rounds with this meaning: the round’s full XP when it was the meaning being tested, and a tenth when it was just in the sentence.</span></div>
         </section>
         <section className="card" style={{ padding: 20, gap: 12, background: "#DCE3FF" }}>
           <h2 className="h3">Your library</h2>

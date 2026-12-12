@@ -191,7 +191,7 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
             </div>
             {cur.xp != null && !cur.unidentified && <div className="row" style={{ gap: "8px 14px" }}>
               <XpChip use={cur} style={{ fontSize: 15, minHeight: 34 }} />
-              <span className="small muted">{cur.xp ? `From graded rounds that tested this meaning${xpTracksText(cur) ? `: ${xpTracksText(cur)}` : ""}.` : "No XP yet. Graded rounds that test this meaning earn it."}</span>
+              <span className="small muted">{cur.xp ? `From graded rounds with this meaning${xpTracksText(cur) ? `: ${xpTracksText(cur)}` : ""}.` : "No XP yet. Graded rounds with this meaning in the sentence earn it."}</span>
             </div>}
             {editing && <EditForm card use={cur} onSaved={saved} onCancel={() => setEditing(false)} />}
             {cur.unidentified

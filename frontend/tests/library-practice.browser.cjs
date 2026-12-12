@@ -46,7 +46,7 @@ async function check() {
       assert.equal(await writing.locator(".mbar").count(), 1);
       await returnCard.getByRole("img", { name: "Listening: not directly tested", exact: true }).waitFor();
       assert.equal(await page.locator(".libgrid").getByText("3×").count(), 0);
-      const xp = returnCard.getByRole("img", { name: "45 XP earned from rounds that tested this meaning: Reading 30 · Revisit 15", exact: true });
+      const xp = returnCard.getByRole("img", { name: "45 XP from graded rounds with this meaning: Reading 30 · Revisit 15", exact: true });
       assert.equal(await xp.textContent(), "45 XP");
       assert.equal(await page.getByRole("group", { name: "人 rén, person", exact: true }).locator(".txp.zero").textContent(), "0 XP");
       await page.getByRole("button", { name: "Read, not heard", exact: true }).click();
@@ -64,7 +64,7 @@ async function check() {
       await page.getByRole("region", { name: "Character practice" }).waitFor();
       assert.equal(await page.getByRole("region", { name: "Character practice" }).getByText("Reading", { exact: true }).locator("+ dd").textContent(), "3");
       await page.getByRole("img", { name: /^Reading: 75% \(estimate\)\. 4 graded answers/ }).waitFor();
-      await page.getByText("From graded rounds that tested this meaning: Reading 30 · Revisit 15.", { exact: true }).waitFor();
+      await page.getByText("From graded rounds with this meaning: Reading 30 · Revisit 15.", { exact: true }).waitFor();
       await page.getByRole("link", { name: "Library", exact: false }).filter({ hasText: "← Library" }).click();
       await page.getByRole("textbox", { name: "Search characters, words and patterns" }).fill("书");
       await page.getByRole("link", { name: "书", exact: true }).click();
