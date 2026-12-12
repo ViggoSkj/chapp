@@ -401,7 +401,7 @@ export function LibraryPage() {
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
           </div>
-          <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}><span className="xpchip">130 XP</span><span className="small muted">XP from graded rounds with this meaning: the round’s full XP when it was the meaning being tested, and a tenth when it was just in the sentence.</span></div>
+          <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}><span className="xpchip">130 XP</span><span className="small muted">XP from graded exercises with this meaning: the round’s full XP when it was the meaning being tested, and a tenth when it was just in the sentence. Any exercise that uses it, grammar included, gives at least 1 XP.</span></div>
         </section>
         <section className="card" style={{ padding: 20, gap: 12, background: "#DCE3FF" }}>
           <h2 className="h3">Your library</h2>

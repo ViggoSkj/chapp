@@ -69,14 +69,14 @@ function CharacterXpCard({ form }: { form: string }) {
             {row.xp > 0 && <span className="small muted">
               {row.focused > 0 && <>{row.focused} from rounds that tested it</>}
               {row.focused > 0 && shared > 0 && " · "}
-              {shared > 0 && <>{shared} from sentences it was in</>}
+              {shared > 0 && <>{shared} from exercises it was in</>}
             </span>}
             {tracks && <span className="small muted">{tracks}</span>}
           </span>
         </li>;
       })}
     </ul>
-    <p className="small muted">A character gets a round’s full XP when that round tests a meaning it belongs to, and a tenth when it’s only in the sentence.</p>
+    <p className="small muted">A character gets a round’s full XP when that round tests a meaning it belongs to, and a tenth when it’s only in the sentence. Every exercise that uses it gives at least 1 XP, even a missed one.</p>
   </section>;
 }
 
