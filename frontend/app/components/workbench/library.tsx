@@ -112,13 +112,16 @@ function SkillMeters({ use, history }: { use: LibraryUse; history?: LibraryUse }
 const TRACK_NAMES: Record<string, string> = { reading: "Reading", listening: "Listening", writing: "Writing", grammar: "Grammar", revisit: "Revisit" };
 
 /** XP split by track, e.g. "Reading 20 · Revisit 10". */
-export const xpTracksText = (use: LibraryUse) => (use.xp_tracks ?? []).map(t => `${TRACK_NAMES[t.track] ?? t.track} ${t.xp}`).join(" · ");
+export const tracksText = (tracks: { track: string; xp: number }[] | null | undefined) => (tracks ?? []).map(t => `${TRACK_NAMES[t.track] ?? t.track} ${t.xp}`).join(" · ");
+
+/** A use's XP split by track, e.g. "Reading 20 · Revisit 10". */
+export const xpTracksText = (use: LibraryUse) => tracksText(use.xp_tracks);
 
 /** The XP this meaning earned, or nothing when the backend sent no XP. `tile` uses the smaller grid chip. */
 export function XpChip({ use, tile = false, style }: { use: LibraryUse; tile?: boolean; style?: React.CSSProperties }) {
   if (use.xp == null || use.unidentified) return null;
   const tracks = xpTracksText(use);
-  const label = `${use.xp} XP earned from rounds that tested this meaning${tracks ? `: ${tracks}` : ""}`;
+  const label = `${use.xp} XP from graded rounds that tested this meaning${tracks ? `: ${tracks}` : ""}`;
   return <span className={cx(tile ? "txp" : "xpchip", use.xp === 0 && "zero")} role="img" aria-label={label} title={label} style={style}>{use.xp} XP</span>;
 }
 

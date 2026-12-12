@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../../lib/api";
 import { useAccount } from "../account";
 import { Meter, strengthClass } from "../ui/kit";
-import { AddForm, EditForm, SKILLS, XpChip, entryHref, hanFont, loadLibraryUses, skill, strength, xpTracksText, type LibraryResults, type LibraryUse, type SkillSummary } from "./library";
+import { AddForm, EditForm, SKILLS, XpChip, entryHref, hanFont, loadLibraryUses, skill, strength, tracksText, xpTracksText, type LibraryResults, type LibraryUse, type SkillSummary } from "./library";
 
 const isHan = (c: string) => /\p{Script=Han}/u.test(c);
 const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -32,6 +33,51 @@ function SkillCard({ use, name, label }: { use: LibraryUse; name: SkillSummary["
       : <span className="small muted" style={{ padding: "0 4px" }}>Nothing recorded for {label.toLowerCase()} yet.</span>}
     {s?.last_practice_day && <span className="small muted" style={{ padding: "0 4px" }}>Last practised {dayText(s.last_practice_day)}</span>}
   </div>;
+}
+
+/** One character's accumulated XP, from `/xp/characters`. */
+type CharacterXp = { character: string; xp: number; focused: number; tracks: { track: string; xp: number }[] };
+
+/**
+ * The XP each character in this entry has collected. A round that tested a meaning gives its characters the round's
+ * full XP; every other character in the sentence gets a small share.
+ */
+function CharacterXpCard({ form }: { form: string }) {
+  const [result, setResult] = useState<{ form: string; rows: CharacterXp[] | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    api<CharacterXp[]>(`/xp/characters?forms=${encodeURIComponent(form)}`).then(
+      rows => { if (active) setResult({ form, rows }); },
+      () => { if (active) setResult({ form, rows: null }); },
+    );
+    return () => { active = false; };
+  }, [form]);
+  const rows = result?.form === form ? result.rows : null;
+  if (!rows?.length) return null;
+  const many = rows.length > 1;
+  return <section className="card" style={{ padding: 20, gap: 12 }} aria-labelledby="character-xp">
+    <h2 id="character-xp" className="h3">{many ? "XP per character" : "Character XP"}</h2>
+    <ul className="list" style={{ gap: 10 }}>
+      {rows.map(row => {
+        const tracks = tracksText(row.tracks);
+        const shared = row.xp - row.focused;
+        return <li key={row.character} className="row" style={{ gap: 12, alignItems: "flex-start", flexWrap: "nowrap" }}>
+          {many ? <Link className="chipbtn" lang="zh-Hans" href={entryHref(row.character)} style={hanFont}>{row.character}</Link>
+            : <span className="chipbtn" lang="zh-Hans" style={hanFont}>{row.character}</span>}
+          <span className="stack grow" style={{ gap: 2 }}>
+            <span className={row.xp ? "xpchip" : "xpchip zero"} style={{ alignSelf: "flex-start" }}>{row.xp} XP</span>
+            {row.xp > 0 && <span className="small muted">
+              {row.focused > 0 && <>{row.focused} from rounds that tested it</>}
+              {row.focused > 0 && shared > 0 && " · "}
+              {shared > 0 && <>{shared} from sentences it was in</>}
+            </span>}
+            {tracks && <span className="small muted">{tracks}</span>}
+          </span>
+        </li>;
+      })}
+    </ul>
+    <p className="small muted">A character gets a round’s full XP when that round tests a meaning it belongs to, and a tenth when it’s only in the sentence.</p>
+  </section>;
 }
 
 function UseTab({ use, on, onPick }: { use: LibraryUse; on: boolean; onPick: () => void }) {
@@ -170,6 +216,7 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
         </>}
       </div>
       <aside className="rail">
+        {[...form].some(isHan) && <CharacterXpCard form={form} />}
         {(parts.length > 0 || alsoIn.length > 0) && <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">Related entries</h2>
           {parts.length > 0 && <div className="stack" style={{ gap: 6 }}><span className="lbl">Characters in it</span>
