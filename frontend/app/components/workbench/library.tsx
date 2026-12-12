@@ -36,8 +36,8 @@ const MAX_PAGES = 25;
 const LIST_MAX = 30;
 export const hanFont: React.CSSProperties = { fontFamily: "'Noto Sans SC', Rubik, sans-serif" };
 
-export function skill(use: LibraryUse, name: SkillSummary["skill"]) {
-  return use.skills.find(s => s.skill === name);
+export function skill(use: LibraryUse | undefined, name: SkillSummary["skill"]) {
+  return use?.skills.find(s => s.skill === name);
 }
 
 /**
@@ -67,25 +67,63 @@ function weakest(use: LibraryUse) {
 function gapOk(use: LibraryUse, gap: Gap, familiarity: LibraryResults["familiarity"] | undefined) {
   if (gap === "all") return true;
   if (gap === "familiar") return familiarity?.has(use.form) ?? false;
+  if (gap === "ear") {
+    const history = familiarity?.get(use.form);
+    const read = (strength(skill(use, "reading")).p ?? 0) >= 50 || (skill(history, "reading")?.inferred ?? 0) > 0;
+    const heard = skill(use, "listening")?.tested || (skill(history, "listening")?.inferred ?? 0) > 0;
+    return read && !heard;
+  }
   if (use.unidentified) return false;
   const [r, l, w] = SKILLS.map(([k]) => strength(skill(use, k)));
   if (gap === "untested") return r.p == null && l.p == null && w.p == null;
   if (gap === "weak") return [r, l, w].some(x => x.p != null && x.p < 50);
-  if (gap === "nowrite") return w.p == null;
-  return r.p != null && r.p >= 50 && l.p == null;
+  return w.p == null;
 }
 
-function PracticeCounts({ history }: { history: LibraryUse | undefined }) {
-  if (!history) return null;
+function practiceLabel(count: number) {
+  return `${count} from practice`;
+}
 
-  const counts = SKILLS.flatMap(([key, label, short]) => {
-    const count = skill(history, key)?.inferred ?? 0;
-    return count ? [{ label, short, count }] : [];
-  });
-  return <span className="small muted" role="img" aria-label={`Character practice: ${counts.map(({ label, count }) =>
-    `${label.toLowerCase()} ${count}`).join(", ")}`}>
-    Practice {counts.map(({ short, count }) => `${short} ${count}`).join(" · ")}
+function CompactSkills({ use, history }: { use: LibraryUse; history?: LibraryUse }) {
+  return <span className="skb">
+    {SKILLS.map(([key, label, short]) => {
+      const accuracy = strength(skill(use, key));
+      const count = skill(history, key)?.inferred ?? 0;
+      const details = [accuracy.p != null && `${accuracy.p}% directly tested accuracy`, count > 0 && practiceLabel(count)]
+        .filter(Boolean).join(" · ");
+      const description = `${label}: ${details || "no qualifying practice or direct grade"}`;
+
+      return <span key={key} role="img" aria-label={description} title={description} className={strengthClass(accuracy)}>
+        <span aria-hidden="true">{short}</span>
+        <span className="library-skill-track" aria-hidden="true">
+          {(accuracy.p != null || count === 0) && <span className="mbar"><i style={{ width: `${accuracy.p ?? 0}%` }} /></span>}
+          {count > 0 && <span className={cx("library-practice-count", accuracy.p == null && "full")}>{count}×</span>}
+        </span>
+      </span>;
+    })}
   </span>;
+}
+
+function PracticeMeter({ label, count }: { label: string; count: number }) {
+  return <div className="mt library-practice-meter" role="img" aria-label={`${label}: ${practiceLabel(count)}`}>
+    <div className="row between"><b>{label}</b><span className="pct">{count}×</span></div>
+    <span className="msub">From practice</span>
+  </div>;
+}
+
+function SkillMeters({ use, history }: { use: LibraryUse; history?: LibraryUse }) {
+  return <div className="evs">
+    {SKILLS.map(([key, label]) => {
+      const accuracy = strength(skill(use, key));
+      const count = skill(history, key)?.inferred ?? 0;
+      if (accuracy.p == null && count > 0) return <PracticeMeter key={key} label={label} count={count} />;
+
+      return <div key={key} className="stack library-skill-meter">
+        <Meter label={label} strength={accuracy} />
+        {count > 0 && <span className="library-practice-count">{practiceLabel(count)}</span>}
+      </div>;
+    })}
+  </div>;
 }
 
 export function source(use: LibraryUse) {
@@ -204,15 +242,13 @@ function Row({ use, history, editing, onEdit, onSaved, onCancel }: { use: Librar
         <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
         <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
         <span className="small muted">{source(use)}{use.groups.length ? ` · ${use.groups.join(", ")}` : ""}</span>
-        <PracticeCounts history={history} />
       </div>
     </div>
     {editing ? <EditForm use={use} onSaved={onSaved} onCancel={onCancel} />
       : <>
-        {!use.unidentified
-          ? <div className="evs">{SKILLS.map(([k, label]) => <Meter key={k} label={label} strength={strength(skill(use, k))} />)}</div>
-          : <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
-        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
+        {(!use.unidentified || history) && <SkillMeters use={use} history={history} />}
+        {use.unidentified && !history && <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
+        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>{use.unidentified && history ? "Pick a meaning" : "Edit"}</button></div>
       </>}
   </div>;
 }
@@ -325,15 +361,15 @@ export function LibraryPage() {
         </section>
         <div className="row between"><div className="row" style={{ gap: 14 }}><b>{countTxt}</b><span className="small muted">{order ? "Sorted by: best match" : "Sorted by: weakest skill first"}</span></div><Seg label="View" options={[["grid", "Grid"], ["list", "List"]]} value={view} onChange={setView} /></div>
         {hit.length > 0 && view === "grid" && <>
-          <div className="row small" style={{ gap: "6px 16px", fontWeight: 600 }}><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = share of graded answers right</span>
-            {([["band-hi band-est", 85, "tested"], ["band-nm", 0, "not tested"]] as const).map(([cls, w, t]) => <span key={t} className={`row ${cls}`} style={{ gap: 6, flexWrap: "nowrap" }}><span className="mbar" style={{ width: 44, height: 8, borderWidth: 1.5 }}><i style={{ width: `${w}%` }} /></span>{t}</span>)}
+          <div className="row small library-skill-key"><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing</span>
+            <span className="row band-hi band-est"><span className="mbar" aria-hidden="true"><i style={{ width: "85%" }} /></span>Direct accuracy</span>
+            <span className="row"><span className="library-practice-count" aria-hidden="true">3×</span>From practice</span>
+            <span className="row band-nm"><span className="mbar" aria-hidden="true" />No evidence yet</span>
           </div>
           <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
-            {!u.unidentified
-              ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
-              : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
-            <PracticeCounts history={familiarity?.get(u.form)} />
+            {(!u.unidentified || familiarity?.has(u.form)) && <CompactSkills use={u} history={familiarity?.get(u.form)} />}
+            {u.unidentified && <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
           </div>)}</div>
         </>}
         {hit.length > 0 && view === "list" && <>
@@ -358,12 +394,12 @@ export function LibraryPage() {
       </div>
       <aside className="rail">
         <section className="card" style={{ padding: 20, gap: 12 }}>
-          <h2 className="h3">How strong is it?</h2>
-          <p className="small">Bars show how often you got a specific use right when Chapp tested it. Partial answers count half. Assisted answers count zero.</p>
-          <p className="small">Practice counts show how many exercises you scored at least 90% on with that character.</p>
+          <h2 className="h3">How skills are tracked</h2>
+          <p className="small">A practice count goes up when you read, hear, or write the character in an exercise you score at least 90% on.</p>
+          <p className="small">A percentage shows how often you got a specific meaning right in a direct test. Partial answers count half. Assisted answers count zero.</p>
           <div className="stack" style={{ gap: 8 }}>
-            <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
-            <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
+            <PracticeMeter label="Practice history" count={3} />
+            <Meter label="Direct accuracy" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
           </div>
         </section>
         <section className="card" style={{ padding: 20, gap: 12, background: "#DCE3FF" }}>
