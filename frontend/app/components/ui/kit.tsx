@@ -106,10 +106,10 @@ export function WhyMissed({ chips, placeholder = "In your own words… e.g. I mi
 export const band = (p: number | null) => (p == null ? "band-nm" : p >= 80 ? "band-hi" : p >= 50 ? "band-mid" : "band-lo");
 export const strengthClass = (s: { p: number | null; estimate: boolean }) => cx(band(s.p), s.p != null && s.estimate && "band-est");
 
-/** Strength meter: chance of getting it right today, striped when it's an estimate. */
-export function Meter({ label, strength, big = false, extraClass }: { label: string; strength: Strength; big?: boolean; extraClass?: string }) {
+/** Strength meter: chance of getting it right today, striped when it's an estimate. `detail` shows on hover only. */
+export function Meter({ label, strength, big = false, extraClass, detail }: { label: string; strength: Strength; big?: boolean; extraClass?: string; detail?: string }) {
   const { p, sub } = strength;
-  return <div className={cx("mt", big && "big", strengthClass(strength), extraClass)} role="img" aria-label={`${label}: ${p == null ? "not measured" : `${p}%${strength.estimate ? " (estimate)" : ""}`}. ${sub}`}>
+  return <div className={cx("mt", big && "big", strengthClass(strength), extraClass)} role="img" title={detail} aria-label={`${label}: ${p == null ? "not measured" : `${p}%${strength.estimate ? " (estimate)" : ""}`}. ${sub}${detail ? `. ${detail}` : ""}`}>
     <div className="row between"><b>{label}</b><span className="pct">{p == null ? "—" : `${p}%`}</span></div>
     <span className="mbar"><i style={{ width: `${p ?? 0}%` }} /></span>
     <span className="msub">{sub}</span>

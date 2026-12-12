@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAccount } from "../account";
 import { Meter, strengthClass } from "../ui/kit";
-import { AddForm, EditForm, SKILLS, entryHref, hanFont, loadLibraryUses, skill, strength, type LibraryResults, type LibraryUse, type SkillSummary } from "./library";
+import { AddForm, EditForm, SKILLS, XpChip, entryHref, hanFont, loadLibraryUses, skill, strength, xpTracksText, type LibraryResults, type LibraryUse, type SkillSummary } from "./library";
 
 const isHan = (c: string) => /\p{Script=Han}/u.test(c);
 const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -36,9 +36,12 @@ function SkillCard({ use, name, label }: { use: LibraryUse; name: SkillSummary["
 
 function UseTab({ use, on, onPick }: { use: LibraryUse; on: boolean; onPick: () => void }) {
   return <button className={on ? "usetab on" : "usetab"} type="button" onClick={onPick} aria-pressed={on}>
-    <span className="row" style={{ gap: 8 }}>
-      <span className="py" style={{ fontSize: 18 }}>{use.reading ?? "—"}</span>
-      {use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px", color: "#1B1F3B" }}>{r}</span>)}
+    <span className="row between" style={{ gap: 8, width: "100%" }}>
+      <span className="row" style={{ gap: 8 }}>
+        <span className="py" style={{ fontSize: 18 }}>{use.reading ?? "—"}</span>
+        {use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px", color: "#1B1F3B" }}>{r}</span>)}
+      </span>
+      <XpChip use={use} />
     </span>
     <b style={{ fontSize: 18 }}>{use.meaning ?? "Meaning not chosen yet"}</b>
     {!use.unidentified && <span className="tabbars" role="img" aria-label={SKILLS.map(([k, l]) => { const p = strength(skill(use, k)).p; return `${l}: ${p == null ? "not measured" : `${p}%`}`; }).join("; ")}>
@@ -140,6 +143,10 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
                 {!editing && <button className="btn sm" type="button" onClick={() => setEditing(true)}>{cur.unidentified ? "Pick a meaning" : "Edit"}</button>}
               </div>
             </div>
+            {cur.xp != null && !cur.unidentified && <div className="row" style={{ gap: "8px 14px" }}>
+              <XpChip use={cur} style={{ fontSize: 15, minHeight: 34 }} />
+              <span className="small muted">{cur.xp ? `From graded rounds that tested this meaning${xpTracksText(cur) ? `: ${xpTracksText(cur)}` : ""}.` : "No XP yet. Graded rounds that test this meaning earn it."}</span>
+            </div>}
             {editing && <EditForm card use={cur} onSaved={saved} onCancel={() => setEditing(false)} />}
             {cur.unidentified
               ? <p className="small">Anki has <span lang="zh-Hans" className="hz">{form}</span> without a reading or meaning. Name the meaning and it gets its own history.</p>

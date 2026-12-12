@@ -21,6 +21,8 @@ export type LibraryUse = {
   kind: "character" | "word" | "pattern"; roles: string[]; groups: string[];
   anki_linked: boolean; anki_eligible: boolean; manual: boolean;
   practisable: boolean; unidentified: boolean; character_history?: boolean; skills: SkillSummary[];
+  /** XP from graded rounds that tested this use directly; null or missing when the backend couldn't compute XP. */
+  xp?: number | null; xp_tracks?: { track: string; xp: number }[] | null;
 };
 
 export type LibraryResults = {
@@ -80,50 +82,44 @@ function gapOk(use: LibraryUse, gap: Gap, familiarity: LibraryResults["familiari
   return w.p == null;
 }
 
-function practiceLabel(count: number) {
-  return `${count} from practice`;
+/** The character-level practice count, shown on hover only so the bar stays the one visible measure. */
+function practiceDetail(history: LibraryUse | undefined, key: SkillSummary["skill"]) {
+  const count = skill(history, key)?.inferred ?? 0;
+  return count > 0 ? `Also in ${count} ${count === 1 ? "exercise" : "exercises"} you scored 90%+ on` : undefined;
 }
 
 function CompactSkills({ use, history }: { use: LibraryUse; history?: LibraryUse }) {
   return <span className="skb">
     {SKILLS.map(([key, label, short]) => {
       const accuracy = strength(skill(use, key));
-      const count = skill(history, key)?.inferred ?? 0;
-      const details = [accuracy.p != null && `${accuracy.p}% directly tested accuracy`, count > 0 && practiceLabel(count)]
-        .filter(Boolean).join(" · ");
-      const description = `${label}: ${details || "no qualifying practice or direct grade"}`;
+      const practice = practiceDetail(history, key);
+      const description = [`${label}: ${accuracy.p == null ? "not directly tested" : `${accuracy.p}% right in direct tests`}`, practice].filter(Boolean).join(" · ");
 
       return <span key={key} role="img" aria-label={description} title={description} className={strengthClass(accuracy)}>
         <span aria-hidden="true">{short}</span>
-        <span className="library-skill-track" aria-hidden="true">
-          {(accuracy.p != null || count === 0) && <span className="mbar"><i style={{ width: `${accuracy.p ?? 0}%` }} /></span>}
-          {count > 0 && <span className={cx("library-practice-count", accuracy.p == null && "full")}>{count}×</span>}
-        </span>
+        <span className="mbar" aria-hidden="true"><i style={{ width: `${accuracy.p ?? 0}%` }} /></span>
       </span>;
     })}
   </span>;
 }
 
-function PracticeMeter({ label, count }: { label: string; count: number }) {
-  return <div className="mt library-practice-meter" role="img" aria-label={`${label}: ${practiceLabel(count)}`}>
-    <div className="row between"><b>{label}</b><span className="pct">{count}×</span></div>
-    <span className="msub">From practice</span>
+function SkillMeters({ use, history }: { use: LibraryUse; history?: LibraryUse }) {
+  return <div className="evs">
+    {SKILLS.map(([key, label]) => <Meter key={key} label={label} strength={strength(skill(use, key))} detail={practiceDetail(history, key)} />)}
   </div>;
 }
 
-function SkillMeters({ use, history }: { use: LibraryUse; history?: LibraryUse }) {
-  return <div className="evs">
-    {SKILLS.map(([key, label]) => {
-      const accuracy = strength(skill(use, key));
-      const count = skill(history, key)?.inferred ?? 0;
-      if (accuracy.p == null && count > 0) return <PracticeMeter key={key} label={label} count={count} />;
+const TRACK_NAMES: Record<string, string> = { reading: "Reading", listening: "Listening", writing: "Writing", grammar: "Grammar", revisit: "Revisit" };
 
-      return <div key={key} className="stack library-skill-meter">
-        <Meter label={label} strength={accuracy} />
-        {count > 0 && <span className="library-practice-count">{practiceLabel(count)}</span>}
-      </div>;
-    })}
-  </div>;
+/** XP split by track, e.g. "Reading 20 · Revisit 10". */
+export const xpTracksText = (use: LibraryUse) => (use.xp_tracks ?? []).map(t => `${TRACK_NAMES[t.track] ?? t.track} ${t.xp}`).join(" · ");
+
+/** The XP this meaning earned, or nothing when the backend sent no XP. `tile` uses the smaller grid chip. */
+export function XpChip({ use, tile = false, style }: { use: LibraryUse; tile?: boolean; style?: React.CSSProperties }) {
+  if (use.xp == null || use.unidentified) return null;
+  const tracks = xpTracksText(use);
+  const label = `${use.xp} XP earned from rounds that tested this meaning${tracks ? `: ${tracks}` : ""}`;
+  return <span className={cx(tile ? "txp" : "xpchip", use.xp === 0 && "zero")} role="img" aria-label={label} title={label} style={style}>{use.xp} XP</span>;
 }
 
 export function source(use: LibraryUse) {
@@ -248,7 +244,7 @@ function Row({ use, history, editing, onEdit, onSaved, onCancel }: { use: Librar
       : <>
         {(!use.unidentified || history) && <SkillMeters use={use} history={history} />}
         {use.unidentified && !history && <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
-        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>{use.unidentified && history ? "Pick a meaning" : "Edit"}</button></div>
+        <div className="act"><XpChip use={use} /><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>{use.unidentified && history ? "Pick a meaning" : "Edit"}</button></div>
       </>}
   </div>;
 }
@@ -363,17 +359,18 @@ export function LibraryPage() {
         {hit.length > 0 && view === "grid" && <>
           <div className="row small library-skill-key"><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing</span>
             <span className="row band-hi band-est"><span className="mbar" aria-hidden="true"><i style={{ width: "85%" }} /></span>Direct accuracy</span>
-            <span className="row"><span className="library-practice-count" aria-hidden="true">3×</span>From practice</span>
-            <span className="row band-nm"><span className="mbar" aria-hidden="true" />No evidence yet</span>
+            <span className="row band-nm"><span className="mbar" aria-hidden="true" />Not directly tested</span>
+            <span className="row"><span className="xpchip" aria-hidden="true" style={{ minHeight: 20, padding: "0 8px", fontSize: 11, borderWidth: 1.5 }}>XP</span>earned by rounds that tested it</span>
           </div>
           <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
             {(!u.unidentified || familiarity?.has(u.form)) && <CompactSkills use={u} history={familiarity?.get(u.form)} />}
             {u.unidentified && <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
+            <XpChip use={u} tile />
           </div>)}</div>
         </>}
         {hit.length > 0 && view === "list" && <>
-          <div className="libhead" aria-hidden="true"><span>Entry</span><span>Reading</span><span>Listening</span><span>Writing</span><span /></div>
+          <div className="libhead" aria-hidden="true"><span>Entry</span><span>Reading</span><span>Listening</span><span>Writing</span><span>XP earned</span></div>
           <div className="stack" style={{ gap: 12 }}>{(all ? hit : hit.slice(0, LIST_MAX)).map(u => <Row key={u.id} use={u} history={familiarity?.get(u.form)} editing={editing === u.id} onEdit={() => setEditing(u.id)} onSaved={saved} onCancel={() => setEditing(null)} />)}</div>
           {!all && hit.length > LIST_MAX && <div className="row center"><button className="btn sm" type="button" onClick={() => setAll(true)}>Show all {hit.length}</button></div>}
         </>}
@@ -395,12 +392,13 @@ export function LibraryPage() {
       <aside className="rail">
         <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">How skills are tracked</h2>
-          <p className="small">A practice count goes up when you read, hear, or write the character in an exercise you score at least 90% on.</p>
-          <p className="small">A percentage shows how often you got a specific meaning right in a direct test. Partial answers count half. Assisted answers count zero.</p>
+          <p className="small">Each bar is how often you got this meaning right when a round tested it directly. Partial answers count half; assisted answers count zero. Bars are striped until Chapp has a recall estimate.</p>
+          <p className="small">Hover a bar to see how many exercises with the character you scored at least 90% on.</p>
           <div className="stack" style={{ gap: 8 }}>
-            <PracticeMeter label="Practice history" count={3} />
-            <Meter label="Direct accuracy" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
+            <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
+            <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
           </div>
+          <div className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}><span className="xpchip">130 XP</span><span className="small muted">XP from graded rounds that tested this meaning. Other words in the sentence get none of it.</span></div>
         </section>
         <section className="card" style={{ padding: 20, gap: 12, background: "#DCE3FF" }}>
           <h2 className="h3">Your library</h2>

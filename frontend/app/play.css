@@ -372,13 +372,6 @@ html{scrollbar-gutter:stable}
 .skb>span{display:grid;grid-template-columns:12px minmax(0,1fr);gap:4px;align-items:center;font-size:10px;font-weight:800;line-height:1}
 .skb .mbar{height:8px;border-width:1.5px}
 .skb .mbar i{border-right-width:1.5px}
-.skb .library-skill-track{display:flex;align-items:center;gap:4px;min-height:16px;min-width:0}
-.library-skill-track .mbar{flex:1;min-width:0}
-.library-practice-count{display:inline-flex;align-items:center;justify-content:center;min-height:16px;padding:2px 6px;border-radius:8px;background:#E7ECFF;color:#243CA6;font-weight:700;white-space:nowrap}
-.library-skill-track .library-practice-count.full{flex:1}
-.library-skill-meter{min-width:0;gap:4px}
-.library-skill-meter>.library-practice-count{align-self:flex-start;font-size:12px}
-.mt.library-practice-meter{background:#E7ECFF;border-color:#5168C9;color:#243CA6}
 .library-skill-key{gap:6px 16px;font-weight:600}
 .library-skill-key>.row{gap:6px;flex-wrap:nowrap}
 .library-skill-key .mbar{width:44px;height:8px;border-width:1.5px}
