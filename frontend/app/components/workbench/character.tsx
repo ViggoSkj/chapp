@@ -16,7 +16,7 @@ function counts(s: SkillSummary | undefined): [string, number][] {
   const rows: [string, number][] = [
     ["Seen or heard", s.encounters], ["Used in your answers", s.produced], ["Right", s.demonstrated],
     ["Partly right", s.partial], ["Right with help", s.assisted], ["Missed", s.missed],
-    ["Familiarity from earlier answers", s.inferred], ["Marked as difficult by you", s.reported],
+    ["Exercises that showed familiarity", s.inferred], ["Marked as difficult by you", s.reported],
   ];
   return rows.filter(([, n]) => n > 0);
 }

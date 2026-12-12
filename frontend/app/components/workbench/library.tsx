@@ -24,7 +24,7 @@ export type LibraryUse = {
 };
 
 export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
-const GAPS = [["all", "All"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
+const GAPS = [["all", "All"], ["familiar", "Familiar from practice"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
 type Gap = (typeof GAPS)[number][0];
 const PAGE = 200;
 const MAX_PAGES = 25;
@@ -42,6 +42,9 @@ export function skill(use: LibraryUse, name: SkillSummary["skill"]) {
  */
 export function strength(s: SkillSummary | undefined): Strength {
   if (!s || !s.tested) {
+    if (s?.inferred) {
+      return { p: null, estimate: false, sub: `Familiarity from ${s.inferred} graded ${s.inferred === 1 ? "exercise" : "exercises"}` };
+    }
     const seen = (s?.encounters ?? 0) + (s?.produced ?? 0);
     return { p: null, estimate: false, sub: seen ? `Seen ${seen}× · never tested` : "Not tested yet" };
   }
@@ -56,14 +59,32 @@ function weakest(use: LibraryUse) {
   return ps.length ? Math.min(...ps) : 50;
 }
 
+function hasFamiliarity(use: LibraryUse) {
+  return use.character_history && use.skills.some(s => s.inferred > 0);
+}
+
 function gapOk(use: LibraryUse, gap: Gap) {
   if (gap === "all") return true;
+  if (gap === "familiar") return Boolean(hasFamiliarity(use));
   if (use.unidentified) return false;
   const [r, l, w] = SKILLS.map(([k]) => strength(skill(use, k)));
   if (gap === "untested") return r.p == null && l.p == null && w.p == null;
   if (gap === "weak") return [r, l, w].some(x => x.p != null && x.p < 50);
   if (gap === "nowrite") return w.p == null;
   return r.p != null && r.p >= 50 && l.p == null;
+}
+
+function FamiliarityCounts({ use }: { use: LibraryUse }) {
+  const counts = SKILLS.flatMap(([key, label, short]) => {
+    const count = skill(use, key)?.inferred ?? 0;
+    return count > 0 ? [{ label, short, count }] : [];
+  });
+  if (counts.length === 0) return null;
+
+  return <span className="small" role="img" aria-label={counts.map(({ label, count }) =>
+    `${label} familiarity from ${count} graded ${count === 1 ? "exercise" : "exercises"}`).join(", ")}>
+    {counts.map(({ short, count }) => `${short} ${count}`).join(" · ")}
+  </span>;
 }
 
 export function source(use: LibraryUse) {
@@ -236,6 +257,7 @@ export function LibraryPage() {
       anki: list.filter(u => u.anki_linked).length,
       own: list.filter(u => u.manual).length,
       unidentified: list.filter(u => u.unidentified && !u.character_history).length,
+        familiar: list.filter(hasFamiliarity).length,
       tested: list.filter(u => u.skills.some(s => s.tested)).length,
     };
   }, [uses]);
@@ -291,7 +313,7 @@ export function LibraryPage() {
           </div>
           <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && !u.character_history && "unres")} role="group" aria-label={u.character_history ? `${u.form}, character history` : u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
-            {u.character_history ? <Link className="small" href={entryHref(u.form, u.id)}>Character history</Link> : !u.unidentified
+            {u.character_history ? <><Link className="small" href={entryHref(u.form, u.id)}>Character history</Link><FamiliarityCounts use={u} /></> : !u.unidentified
               ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
               : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
           </div>)}</div>
@@ -315,7 +337,8 @@ export function LibraryPage() {
       <aside className="rail">
         <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">How strong is it?</h2>
-          <p className="small">Each bar is the share of graded answers you got right in that skill. A partial answer counts half; an assisted one doesn’t count as right. Bars are striped until Chapp has a recall estimate for every skill.</p>
+          <p className="small">Bars show how often you got a specific use right when Chapp tested it. Partial answers count half. Assisted answers count zero.</p>
+          <p className="small">Character history shows familiarity from scores of at least 90%, based on the Mandarin you read, heard or wrote.</p>
           <div className="stack" style={{ gap: 8 }}>
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
@@ -327,7 +350,8 @@ export function LibraryPage() {
             <dt>Entries</dt><dd><b>{uses.length}</b></dd>
             <dt>From Anki</dt><dd><b>{meta.anki}</b></dd>
             <dt>Added by you</dt><dd><b>{meta.own}</b></dd>
-            <dt>Tested in any skill</dt><dd><b>{meta.tested}</b></dd>
+            <dt>Characters familiar from practice</dt><dd><b>{meta.familiar}</b></dd>
+            <dt>Directly tested uses</dt><dd><b>{meta.tested}</b></dd>
             {meta.unidentified > 0 && <><dt>Meaning not chosen</dt><dd><b>{meta.unidentified}</b></dd></>}
           </dl>
           <p className="small muted">Anki syncs reviewed cards only, when you sign in and when this page loads.</p>
