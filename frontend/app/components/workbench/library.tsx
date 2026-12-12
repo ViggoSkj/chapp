@@ -23,8 +23,13 @@ export type LibraryUse = {
   practisable: boolean; unidentified: boolean; character_history?: boolean; skills: SkillSummary[];
 };
 
+export type LibraryResults = {
+  uses: LibraryUse[];
+  familiarity: ReadonlyMap<string, LibraryUse>;
+};
+
 export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
-const GAPS = [["all", "All"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
+const GAPS = [["all", "All"], ["familiar", "From practice"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
 type Gap = (typeof GAPS)[number][0];
 const PAGE = 200;
 const MAX_PAGES = 25;
@@ -59,14 +64,28 @@ function weakest(use: LibraryUse) {
   return ps.length ? Math.min(...ps) : 50;
 }
 
-function gapOk(use: LibraryUse, gap: Gap) {
+function gapOk(use: LibraryUse, gap: Gap, familiarity: LibraryResults["familiarity"] | undefined) {
   if (gap === "all") return true;
+  if (gap === "familiar") return familiarity?.has(use.form) ?? false;
   if (use.unidentified) return false;
   const [r, l, w] = SKILLS.map(([k]) => strength(skill(use, k)));
   if (gap === "untested") return r.p == null && l.p == null && w.p == null;
   if (gap === "weak") return [r, l, w].some(x => x.p != null && x.p < 50);
   if (gap === "nowrite") return w.p == null;
   return r.p != null && r.p >= 50 && l.p == null;
+}
+
+function PracticeCounts({ history }: { history: LibraryUse | undefined }) {
+  if (!history) return null;
+
+  const counts = SKILLS.flatMap(([key, label, short]) => {
+    const count = skill(history, key)?.inferred ?? 0;
+    return count ? [{ label, short, count }] : [];
+  });
+  return <span className="small muted" role="img" aria-label={`Character practice: ${counts.map(({ label, count }) =>
+    `${label.toLowerCase()} ${count}`).join(", ")}`}>
+    Practice {counts.map(({ short, count }) => `${short} ${count}`).join(" · ")}
+  </span>;
 }
 
 export function source(use: LibraryUse) {
@@ -84,17 +103,20 @@ export const failureText = (failure: unknown) =>
     : failure instanceof ApiError && failure.status === 400 ? "Check the form: it needs Chinese characters."
       : failure instanceof Error ? failure.message : "Something went wrong. Please try again.";
 
-/** Load visible uses. Search keeps the server's ranking and returns up to one page of visible matches. */
-export async function loadLibraryUses(query = ""): Promise<LibraryUse[]> {
+/** Load visible uses and retain form-level familiarity for display alongside them. */
+export async function loadLibraryUses(query = ""): Promise<LibraryResults> {
   const uses: LibraryUse[] = [];
+  const familiarity = new Map<string, LibraryUse>();
   const search = query ? `&query=${encodeURIComponent(query)}` : "";
   for (let page = 0; page < MAX_PAGES; page++) {
     const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}${search}`);
-    uses.push(...batch.filter(use => !use.character_history));
-    if (query && uses.length >= PAGE) return uses.slice(0, PAGE);
-    if (batch.length < PAGE) break;
+    for (const use of batch) {
+      if (!use.character_history) uses.push(use);
+      else if (use.skills.some(summary => summary.inferred > 0)) familiarity.set(use.form, use);
+    }
+    if (batch.length < PAGE || (query && uses.length >= PAGE)) break;
   }
-  return uses;
+  return { uses: query ? uses.slice(0, PAGE) : uses, familiarity };
 }
 
 export function AddForm({ uses, onSaved, onClose, presetForm, title = "Add to library" }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void; presetForm?: string; title?: string }) {
@@ -173,7 +195,7 @@ export function EditForm({ use, onSaved, onCancel, card = false }: { use: Librar
   </form>;
 }
 
-function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; editing: boolean; onEdit: () => void; onSaved: (use: LibraryUse) => void; onCancel: () => void }) {
+function Row({ use, history, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; history?: LibraryUse; editing: boolean; onEdit: () => void; onSaved: (use: LibraryUse) => void; onCancel: () => void }) {
   const long = use.form.length > 2;
   return <div className={editing ? "librow open" : "librow"}>
     <div className={long ? "who long" : "who"}>
@@ -182,6 +204,7 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
         <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
         <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
         <span className="small muted">{source(use)}{use.groups.length ? ` · ${use.groups.join(", ")}` : ""}</span>
+        <PracticeCounts history={history} />
       </div>
     </div>
     {editing ? <EditForm use={use} onSaved={onSaved} onCancel={onCancel} />
@@ -196,21 +219,23 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
 
 export function LibraryPage() {
   const { state, refresh: refreshAccount } = useAccount();
-  const [uses, setUses] = useState<LibraryUse[] | null>(null);
+  const [library, setLibrary] = useState<LibraryResults | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [found, setFound] = useState<string[] | null>(null);
+  const [searchResult, setSearchResult] = useState<{ query: string; results: LibraryResults } | null>(null);
   const [gap, setGap] = useState<Gap>("all");
   const [roles, toggleRole, setRoles] = useToggleList<string>();
   const [groups, toggleGroup, setGroups] = useToggleList<string>();
   const [view, setView] = useState<"list" | "grid">("grid");
   const [all, setAll] = useState(false);
+  const uses = library?.uses;
+  const familiarity = library?.familiarity;
 
   const fetchAll = useCallback(() => loadLibraryUses().then(
-    list => { setUses(list); setError(""); },
+    results => { setLibrary(results); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "Your library couldn’t load."),
   ), []);
   const reload = () => { setLoading(true); setError(""); void fetchAll().finally(() => setLoading(false)); };
@@ -225,8 +250,8 @@ export function LibraryPage() {
     let live = true;
     const timer = setTimeout(() => {
       loadLibraryUses(query).then(
-        hits => { if (live) setFound(hits.map(h => h.id)); },
-        () => { if (live) setFound([]); },
+        results => { if (live) setSearchResult({ query, results }); },
+        () => { if (live) setSearchResult({ query, results: { uses: [], familiarity: new Map() } }); },
       );
     }, 250);
     return () => { live = false; clearTimeout(timer); };
@@ -241,11 +266,16 @@ export function LibraryPage() {
       own: list.filter(u => u.manual).length,
       unidentified: list.filter(u => u.unidentified).length,
       tested: list.filter(u => u.skills.some(s => s.tested)).length,
+      forms: new Set(list.map(u => u.form)),
     };
   }, [uses]);
 
   const saved = (use: LibraryUse) => {
-    setUses(list => list ? (list.some(u => u.id === use.id) ? list.map(u => (u.id === use.id ? use : u)) : [use, ...list]) : [use]);
+    setLibrary(current => {
+      const list = current?.uses ?? [];
+      const uses = list.some(u => u.id === use.id) ? list.map(u => u.id === use.id ? use : u) : [use, ...list];
+      return { uses, familiarity: current?.familiarity ?? new Map() };
+    });
     setEditing(null);
   };
 
@@ -259,10 +289,15 @@ export function LibraryPage() {
     </section>
   </>;
 
-  const order = query && found ? new Map(found.map((id, i) => [id, i])) : null;
+  const found = searchResult?.query === query ? searchResult.results : null;
+  const order = found ? new Map(found.uses.map((use, i) => [use.id, i])) : null;
   const hit = (uses ?? [])
-    .filter(u => (!order || order.has(u.id)) && gapOk(u, gap) && (!roles.length || roles.some(r => u.roles.includes(r))) && (!groups.length || groups.some(g => u.groups.includes(g))))
+    .filter(u => (!order || order.has(u.id)) && gapOk(u, gap, familiarity) && (!roles.length || roles.some(r => u.roles.includes(r))) && (!groups.length || groups.some(g => u.groups.includes(g))))
     .sort((a, b) => order ? order.get(a.id)! - order.get(b.id)! : weakest(a) - weakest(b));
+  const matchingHistory = query ? found?.familiarity : familiarity;
+  const practiceOnly = (gap === "familiar" || (query && gap === "all")) && roles.length === 0 && groups.length === 0
+    ? [...(matchingHistory?.values() ?? [])].filter(history => !meta.forms.has(history.form))
+    : [];
   const countTxt = hit.length === 1 ? "1 use" : `${hit.length} uses`;
   const relax: { t: string; drop: () => void }[] = [
     ...(query ? [{ t: q, drop: () => setQ("") }] : []),
@@ -298,19 +333,24 @@ export function LibraryPage() {
             {!u.unidentified
               ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
               : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
+            <PracticeCounts history={familiarity?.get(u.form)} />
           </div>)}</div>
         </>}
         {hit.length > 0 && view === "list" && <>
           <div className="libhead" aria-hidden="true"><span>Entry</span><span>Reading</span><span>Listening</span><span>Writing</span><span /></div>
-          <div className="stack" style={{ gap: 12 }}>{(all ? hit : hit.slice(0, LIST_MAX)).map(u => <Row key={u.id} use={u} editing={editing === u.id} onEdit={() => setEditing(u.id)} onSaved={saved} onCancel={() => setEditing(null)} />)}</div>
+          <div className="stack" style={{ gap: 12 }}>{(all ? hit : hit.slice(0, LIST_MAX)).map(u => <Row key={u.id} use={u} history={familiarity?.get(u.form)} editing={editing === u.id} onEdit={() => setEditing(u.id)} onSaved={saved} onCancel={() => setEditing(null)} />)}</div>
           {!all && hit.length > LIST_MAX && <div className="row center"><button className="btn sm" type="button" onClick={() => setAll(true)}>Show all {hit.length}</button></div>}
         </>}
-        {hit.length === 0 && uses.length > 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
+        {practiceOnly.length > 0 && <section className="card flat" style={{ padding: 20, gap: 12 }}>
+          <h2 className="h3">Other characters from practice</h2>
+          <div className="row" style={{ gap: 8 }}>{practiceOnly.map(history => <Link key={history.id} className="chipbtn hz" lang="zh-Hans" href={entryHref(history.form)}>{history.form}</Link>)}</div>
+        </section>}
+        {hit.length === 0 && practiceOnly.length === 0 && uses.length > 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
           <b>No uses match all of these filters.</b>
           <p className="small">Drop one to widen the search:</p>
           <div className="row" style={{ gap: 8 }}>{relax.map(x => <button key={x.t} className="chipbtn" type="button" onClick={x.drop}>Remove “{x.t}”</button>)}</div>
         </section>}
-        {uses.length === 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
+        {uses.length === 0 && practiceOnly.length === 0 && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
           <b>Your library is empty.</b>
           <p className="small">Reviewed Anki cards appear here after you connect Anki and refresh. You can also add a character, word or pattern yourself.</p>
           <div className="row" style={{ gap: 8 }}><Link className="btn sm" href="/connections">Connections</Link><button className="btn sm yel" type="button" onClick={() => setAdding(true)}>Add to library</button></div>
@@ -320,6 +360,7 @@ export function LibraryPage() {
         <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">How strong is it?</h2>
           <p className="small">Bars show how often you got a specific use right when Chapp tested it. Partial answers count half. Assisted answers count zero.</p>
+          <p className="small">Practice counts show how many exercises you scored at least 90% on with that character.</p>
           <div className="stack" style={{ gap: 8 }}>
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
@@ -331,6 +372,7 @@ export function LibraryPage() {
             <dt>Entries</dt><dd><b>{uses.length}</b></dd>
             <dt>From Anki</dt><dd><b>{meta.anki}</b></dd>
             <dt>Added by you</dt><dd><b>{meta.own}</b></dd>
+            <dt>Characters with practice history</dt><dd><b>{familiarity?.size ?? 0}</b></dd>
             <dt>Directly tested uses</dt><dd><b>{meta.tested}</b></dd>
             {meta.unidentified > 0 && <><dt>Meaning not chosen</dt><dd><b>{meta.unidentified}</b></dd></>}
           </dl>

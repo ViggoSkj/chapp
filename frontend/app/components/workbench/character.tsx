@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAccount } from "../account";
 import { Meter, strengthClass } from "../ui/kit";
-import { AddForm, EditForm, SKILLS, entryHref, hanFont, loadLibraryUses, skill, strength, type LibraryUse, type SkillSummary } from "./library";
+import { AddForm, EditForm, SKILLS, entryHref, hanFont, loadLibraryUses, skill, strength, type LibraryResults, type LibraryUse, type SkillSummary } from "./library";
 
 const isHan = (c: string) => /\p{Script=Han}/u.test(c);
 const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -49,7 +49,7 @@ function UseTab({ use, on, onPick }: { use: LibraryUse; on: boolean; onPick: () 
 
 export function CharacterPage({ form, initialUse }: { form: string; initialUse?: string }) {
   const { state, refresh: refreshAccount } = useAccount();
-  const [hits, setHits] = useState<LibraryUse[] | null>(null);
+  const [results, setResults] = useState<LibraryResults | null>(null);
   const [error, setError] = useState("");
   const [picked, setPicked] = useState<string | undefined>(initialUse);
   const [editing, setEditing] = useState(false);
@@ -57,18 +57,24 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
 
   // Search returns this entry's meanings and the words that contain it.
   const load = useCallback(() => loadLibraryUses(form).then(
-    list => { setHits(list); setError(""); },
+    result => { setResults(result); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "This entry couldn’t load."),
   ), [form]);
   useEffect(() => { if (state === "signed-in" && form) void load(); }, [state, form, load]);
 
+  const hits = results?.uses;
+  const familiarity = results?.familiarity.get(form);
   const uses = useMemo(() => (hits ?? []).filter(u => u.form === form), [hits, form]);
   const alsoIn = useMemo(() => [...new Set((hits ?? []).filter(u => u.form !== form && u.form.includes(form)).map(u => u.form))], [hits, form]);
   const parts = useMemo(() => (form.length > 1 ? [...new Set(Array.from(form).filter(isHan))] : []), [form]);
   const cur = uses.find(u => u.id === picked) ?? uses[0];
 
   const saved = (use: LibraryUse) => {
-    setHits(list => list ? (list.some(u => u.id === use.id) ? list.map(u => (u.id === use.id ? use : u)) : [use, ...list]) : [use]);
+    setResults(current => {
+      const list = current?.uses ?? [];
+      const uses = list.some(u => u.id === use.id) ? list.map(u => u.id === use.id ? use : u) : [use, ...list];
+      return { uses, familiarity: current?.familiarity ?? new Map() };
+    });
     if (use.form === form) setPicked(use.id);
     setEditing(false);
   };
@@ -106,9 +112,18 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
     {error && <div className="toast" role="alert" style={{ background: "#FFD2DE" }}><b>Couldn’t load this entry.</b><span className="grow">{error}</span><button className="btn sm" type="button" onClick={() => void load()}>Try again</button></div>}
     {!hits ? !error && <section className="card" style={{ padding: 28 }} aria-busy="true"><p className="small muted">Loading {form}…</p></section> : <div className="work">
       <div className="stack" style={{ gap: 20 }}>
+        {familiarity && <section className="card flat" aria-labelledby="character-practice" style={{ padding: 20, gap: 12 }}>
+          <h2 id="character-practice" className="h3">Character practice</h2>
+          <p className="small">Exercises with <span lang="zh-Hans">{form}</span> that you scored at least 90% on.</p>
+          <dl className="dl small" style={{ gridTemplateColumns: "minmax(0, 1fr) auto", gap: "6px 12px" }}>
+            {SKILLS.map(([key, label]) => <div key={key} style={{ display: "contents" }}>
+              <dt>{label}</dt><dd><b>{skill(familiarity, key)?.inferred ?? 0}</b></dd>
+            </div>)}
+          </dl>
+        </section>}
         {adding && <AddForm uses={hits} presetForm={form} title={uses.length ? `Add another meaning of ${form}` : `Add ${form} to your library`} onSaved={use => { saved(use); setAdding(false); }} onClose={() => setAdding(false)} />}
         {uses.length === 0 && !adding && <section className="card flat" style={{ padding: 22, gap: 12, borderStyle: "dashed" }}>
-          <b><span lang="zh-Hans" className="hz">{form}</span> isn’t in your library yet.</b>
+          <b>{familiarity ? "No saved meaning yet." : <><span lang="zh-Hans" className="hz">{form}</span> isn’t in your library yet.</>}</b>
           <p className="small">It appears here once a reviewed Anki card has it, or when you add it yourself.</p>
           <div className="row" style={{ gap: 8 }}><button className="btn sm yel" type="button" onClick={() => setAdding(true)}>Add to library</button><Link className="btn sm" href="/library">Back to the library</Link></div>
         </section>}
