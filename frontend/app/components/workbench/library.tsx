@@ -24,7 +24,7 @@ export type LibraryUse = {
 };
 
 export const SKILLS = [["reading", "Reading", "R"], ["listening", "Listening", "L"], ["writing", "Writing", "W"]] as const;
-const GAPS = [["all", "All"], ["familiar", "Familiar from practice"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
+const GAPS = [["all", "All"], ["untested", "Never tested"], ["weak", "Under 50%"], ["nowrite", "Writing not tested"], ["ear", "Read, not heard"]] as const;
 type Gap = (typeof GAPS)[number][0];
 const PAGE = 200;
 const MAX_PAGES = 25;
@@ -59,13 +59,8 @@ function weakest(use: LibraryUse) {
   return ps.length ? Math.min(...ps) : 50;
 }
 
-function hasFamiliarity(use: LibraryUse) {
-  return use.character_history && use.skills.some(s => s.inferred > 0);
-}
-
 function gapOk(use: LibraryUse, gap: Gap) {
   if (gap === "all") return true;
-  if (gap === "familiar") return Boolean(hasFamiliarity(use));
   if (use.unidentified) return false;
   const [r, l, w] = SKILLS.map(([k]) => strength(skill(use, k)));
   if (gap === "untested") return r.p == null && l.p == null && w.p == null;
@@ -74,21 +69,7 @@ function gapOk(use: LibraryUse, gap: Gap) {
   return r.p != null && r.p >= 50 && l.p == null;
 }
 
-function FamiliarityCounts({ use }: { use: LibraryUse }) {
-  const counts = SKILLS.flatMap(([key, label, short]) => {
-    const count = skill(use, key)?.inferred ?? 0;
-    return count > 0 ? [{ label, short, count }] : [];
-  });
-  if (counts.length === 0) return null;
-
-  return <span className="small" role="img" aria-label={counts.map(({ label, count }) =>
-    `${label} familiarity from ${count} graded ${count === 1 ? "exercise" : "exercises"}`).join(", ")}>
-    {counts.map(({ short, count }) => `${short} ${count}`).join(" · ")}
-  </span>;
-}
-
 export function source(use: LibraryUse) {
-  if (use.character_history) return "Saved practice";
   if (use.anki_linked && use.manual) return "Anki + added by you";
   if (use.anki_linked) return use.anki_eligible ? "Anki" : "Anki (no longer in your reviewed cards)";
   return "Added by you";
@@ -103,15 +84,17 @@ export const failureText = (failure: unknown) =>
     : failure instanceof ApiError && failure.status === 400 ? "Check the form: it needs Chinese characters."
       : failure instanceof Error ? failure.message : "Something went wrong. Please try again.";
 
-/** Loads every use, a page at a time (the API caps a page at 200). */
-async function loadAll(): Promise<LibraryUse[]> {
-  const all: LibraryUse[] = [];
+/** Load visible uses. Search keeps the server's ranking and returns up to one page of visible matches. */
+export async function loadLibraryUses(query = ""): Promise<LibraryUse[]> {
+  const uses: LibraryUse[] = [];
+  const search = query ? `&query=${encodeURIComponent(query)}` : "";
   for (let page = 0; page < MAX_PAGES; page++) {
-    const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}`);
-    all.push(...batch);
+    const batch = await api<LibraryUse[]>(`/library?limit=${PAGE}&offset=${page * PAGE}${search}`);
+    uses.push(...batch.filter(use => !use.character_history));
+    if (query && uses.length >= PAGE) return uses.slice(0, PAGE);
     if (batch.length < PAGE) break;
   }
-  return all;
+  return uses;
 }
 
 export function AddForm({ uses, onSaved, onClose, presetForm, title = "Add to library" }: { uses: LibraryUse[]; onSaved: (use: LibraryUse) => void; onClose: () => void; presetForm?: string; title?: string }) {
@@ -197,16 +180,16 @@ function Row({ use, editing, onEdit, onSaved, onCancel }: { use: LibraryUse; edi
       <Link className={use.form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans" href={entryHref(use.form, use.id)} tabIndex={-1} aria-hidden="true" style={{ textDecoration: "none", color: "inherit" }}>{use.form}</Link>
       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
         <div className="row" style={{ gap: 8 }}>{use.reading && <span className="py">{use.reading}</span>}{use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px" }}>{r}</span>)}</div>
-        <b style={{ fontSize: 15 }}>{use.character_history ? "Character history" : use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
+        <b style={{ fontSize: 15 }}>{use.meaning ?? <span className="muted">Meaning not chosen yet</span>}</b>
         <span className="small muted">{source(use)}{use.groups.length ? ` · ${use.groups.join(", ")}` : ""}</span>
       </div>
     </div>
     {editing ? <EditForm use={use} onSaved={onSaved} onCancel={onCancel} />
       : <>
-        {!use.unidentified || use.character_history
+        {!use.unidentified
           ? <div className="evs">{SKILLS.map(([k, label]) => <Meter key={k} label={label} strength={strength(skill(use, k))} />)}</div>
           : <div className="unres"><span className="grow">Anki has this form without a reading or meaning. It stays searchable and gets its own history once you name it.</span><button className="btn sm" type="button" onClick={onEdit}>Pick a meaning</button></div>}
-        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link>{!use.character_history && <button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button>}</div>
+        <div className="act"><Link className="btn sm" href={entryHref(use.form, use.id)} aria-label={`Open ${use.form}${use.reading ? ` ${use.reading}` : ""}`}>Open</Link><button className="btn sm" type="button" onClick={onEdit} aria-label={`Edit ${use.form}`}>Edit</button></div>
       </>}
   </div>;
 }
@@ -226,7 +209,7 @@ export function LibraryPage() {
   const [view, setView] = useState<"list" | "grid">("grid");
   const [all, setAll] = useState(false);
 
-  const fetchAll = useCallback(() => loadAll().then(
+  const fetchAll = useCallback(() => loadLibraryUses().then(
     list => { setUses(list); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "Your library couldn’t load."),
   ), []);
@@ -241,7 +224,7 @@ export function LibraryPage() {
     if (!query || state !== "signed-in") return;
     let live = true;
     const timer = setTimeout(() => {
-      api<LibraryUse[]>(`/library?query=${encodeURIComponent(query)}&limit=${PAGE}`).then(
+      loadLibraryUses(query).then(
         hits => { if (live) setFound(hits.map(h => h.id)); },
         () => { if (live) setFound([]); },
       );
@@ -256,8 +239,7 @@ export function LibraryPage() {
       groups: [...new Set(list.flatMap(u => u.groups))].sort(),
       anki: list.filter(u => u.anki_linked).length,
       own: list.filter(u => u.manual).length,
-      unidentified: list.filter(u => u.unidentified && !u.character_history).length,
-        familiar: list.filter(hasFamiliarity).length,
+      unidentified: list.filter(u => u.unidentified).length,
       tested: list.filter(u => u.skills.some(s => s.tested)).length,
     };
   }, [uses]);
@@ -311,9 +293,9 @@ export function LibraryPage() {
           <div className="row small" style={{ gap: "6px 16px", fontWeight: 600 }}><span><b>R</b> reading · <b>L</b> listening · <b>W</b> writing · bar = share of graded answers right</span>
             {([["band-hi band-est", 85, "tested"], ["band-nm", 0, "not tested"]] as const).map(([cls, w, t]) => <span key={t} className={`row ${cls}`} style={{ gap: 6, flexWrap: "nowrap" }}><span className="mbar" style={{ width: 44, height: 8, borderWidth: 1.5 }}><i style={{ width: `${w}%` }} /></span>{t}</span>)}
           </div>
-          <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && !u.character_history && "unres")} role="group" aria-label={u.character_history ? `${u.form}, character history` : u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
+          <div className="libgrid">{hit.map(u => <div key={u.id} className={cx("tile", u.unidentified && "unres")} role="group" aria-label={u.unidentified ? `${u.form}, meaning not chosen yet` : `${u.form} ${u.reading ?? ""}, ${u.meaning ?? ""}`}>
             <span className="tpy">{u.reading ?? " "}</span><Link className={u.form.length > 2 ? "tg long" : "tg"} lang="zh-Hans" href={entryHref(u.form, u.id)} style={{ textDecoration: "none", color: "inherit" }}>{u.form}</Link><span className="tm">{u.meaning ?? " "}</span>
-            {u.character_history ? <><Link className="small" href={entryHref(u.form, u.id)}>Character history</Link><FamiliarityCounts use={u} /></> : !u.unidentified
+            {!u.unidentified
               ? <span className="skb" aria-hidden="true">{SKILLS.map(([k, , short]) => { const s = strength(skill(u, k)); return <span key={k} className={strengthClass(s)}>{short}<span className="mbar"><i style={{ width: `${s.p ?? 0}%` }} /></span></span>; })}</span>
               : <button className="badge b-warn" type="button" style={{ marginTop: 6, fontSize: 11, padding: "1px 8px", cursor: "pointer" }} onClick={() => { setView("list"); setEditing(u.id); setAll(true); }}>Pick meaning</button>}
           </div>)}</div>
@@ -338,7 +320,6 @@ export function LibraryPage() {
         <section className="card" style={{ padding: 20, gap: 12 }}>
           <h2 className="h3">How strong is it?</h2>
           <p className="small">Bars show how often you got a specific use right when Chapp tested it. Partial answers count half. Assisted answers count zero.</p>
-          <p className="small">Character history shows familiarity from scores of at least 90%, based on the Mandarin you read, heard or wrote.</p>
           <div className="stack" style={{ gap: 8 }}>
             <Meter label="Tested" strength={{ p: 75, estimate: true, sub: "4 graded answers · 1 missed" }} />
             <Meter label="Not tested" strength={{ p: null, estimate: false, sub: "Seen or added, never graded" }} />
@@ -350,7 +331,6 @@ export function LibraryPage() {
             <dt>Entries</dt><dd><b>{uses.length}</b></dd>
             <dt>From Anki</dt><dd><b>{meta.anki}</b></dd>
             <dt>Added by you</dt><dd><b>{meta.own}</b></dd>
-            <dt>Characters familiar from practice</dt><dd><b>{meta.familiar}</b></dd>
             <dt>Directly tested uses</dt><dd><b>{meta.tested}</b></dd>
             {meta.unidentified > 0 && <><dt>Meaning not chosen</dt><dd><b>{meta.unidentified}</b></dd></>}
           </dl>

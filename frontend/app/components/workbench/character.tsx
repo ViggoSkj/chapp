@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../../lib/api";
 import { useAccount } from "../account";
 import { Meter, strengthClass } from "../ui/kit";
-import { AddForm, EditForm, SKILLS, entryHref, hanFont, skill, strength, type LibraryUse, type SkillSummary } from "./library";
+import { AddForm, EditForm, SKILLS, entryHref, hanFont, loadLibraryUses, skill, strength, type LibraryUse, type SkillSummary } from "./library";
 
 const isHan = (c: string) => /\p{Script=Han}/u.test(c);
 const dayText = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -41,7 +40,7 @@ function UseTab({ use, on, onPick }: { use: LibraryUse; on: boolean; onPick: () 
       <span className="py" style={{ fontSize: 18 }}>{use.reading ?? "—"}</span>
       {use.roles.map(r => <span key={r} className="badge b-new" style={{ fontSize: 12, padding: "1px 8px", color: "#1B1F3B" }}>{r}</span>)}
     </span>
-    <b style={{ fontSize: 18 }}>{use.character_history ? "Character history" : use.meaning ?? "Meaning not chosen yet"}</b>
+    <b style={{ fontSize: 18 }}>{use.meaning ?? "Meaning not chosen yet"}</b>
     {!use.unidentified && <span className="tabbars" role="img" aria-label={SKILLS.map(([k, l]) => { const p = strength(skill(use, k)).p; return `${l}: ${p == null ? "not measured" : `${p}%`}`; }).join("; ")}>
       {SKILLS.map(([k, , short]) => { const st = strength(skill(use, k)); return <span key={k} className={strengthClass(st)}><span>{short} {st.p == null ? "—" : `${st.p}%`}</span><span className="mbar"><i style={{ width: `${st.p ?? 0}%` }} /></span></span>; })}
     </span>}
@@ -56,9 +55,8 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
 
-  // Search matches the form and its component characters, so one request
-  // returns this entry's meanings and the words that contain it.
-  const load = useCallback(() => api<LibraryUse[]>(`/library?query=${encodeURIComponent(form)}&limit=200`).then(
+  // Search returns this entry's meanings and the words that contain it.
+  const load = useCallback(() => loadLibraryUses(form).then(
     list => { setHits(list); setError(""); },
     (failure: unknown) => setError(failure instanceof Error ? failure.message : "This entry couldn’t load."),
   ), [form]);
@@ -67,8 +65,7 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
   const uses = useMemo(() => (hits ?? []).filter(u => u.form === form), [hits, form]);
   const alsoIn = useMemo(() => [...new Set((hits ?? []).filter(u => u.form !== form && u.form.includes(form)).map(u => u.form))], [hits, form]);
   const parts = useMemo(() => (form.length > 1 ? [...new Set(Array.from(form).filter(isHan))] : []), [form]);
-  const meanings = uses.filter(u => !u.character_history);
-  const cur = uses.find(u => u.id === picked) ?? meanings[0] ?? uses[0];
+  const cur = uses.find(u => u.id === picked) ?? uses[0];
 
   const saved = (use: LibraryUse) => {
     setHits(list => list ? (list.some(u => u.id === use.id) ? list.map(u => (u.id === use.id ? use : u)) : [use, ...list]) : [use]);
@@ -84,7 +81,7 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
       <span className={form.length > 1 ? "sticker wide" : "sticker"} lang="zh-Hans" style={{ minWidth: 104, height: 104, fontSize: form.length > 2 ? 36 : form.length > 1 ? 48 : 64, background: "#FFC531", borderRadius: 26, padding: form.length > 1 ? "0 18px" : undefined, ...hanFont }}>{form}</span>
       <div className="stack" style={{ gap: 4 }}>
         {back}
-        <h1 className="title" style={{ fontSize: 38 }} lang="zh-Hans">{form}{hits && meanings.length > 0 && <span className="muted" lang="en" style={{ fontSize: 20, fontWeight: 600, marginLeft: 10 }}>· {meanings.length === 1 ? "1 meaning" : `${meanings.length} meanings`}</span>}</h1>
+        <h1 className="title" style={{ fontSize: 38 }} lang="zh-Hans">{form}{uses.length > 0 && <span className="muted" lang="en" style={{ fontSize: 20, fontWeight: 600, marginLeft: 10 }}>· {uses.length === 1 ? "1 meaning" : `${uses.length} meanings`}</span>}</h1>
         <span className="small muted">Each meaning keeps its own history.
           {parts.length > 0 && <> Made of {parts.map((c, i) => <span key={c}>{i > 0 && " · "}<Link className="hz" lang="zh-Hans" href={entryHref(c)}>{c}</Link></span>)}.</>}
           {alsoIn.length > 0 && <> Also in {alsoIn.slice(0, 8).map((w, i) => <span key={w}>{i > 0 && " · "}<Link className="hz" lang="zh-Hans" href={entryHref(w)}>{w}</Link></span>)}{alsoIn.length > 8 && ` and ${alsoIn.length - 8} more`}.</>}
@@ -121,15 +118,15 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
           </div>}
           <section className="card" style={{ padding: 24, gap: 16 }} aria-label={`${form} ${cur.reading ?? ""} ${cur.meaning ?? ""}`}>
             <div className="row between">
-              <h2 className="h2"><span lang="zh-Hans" className="hz">{form}</span>{cur.reading && <> · {cur.reading}</>} · {cur.character_history ? "Character history" : cur.meaning ?? <span className="muted">meaning not chosen yet</span>}</h2>
+              <h2 className="h2"><span lang="zh-Hans" className="hz">{form}</span>{cur.reading && <> · {cur.reading}</>} · {cur.meaning ?? <span className="muted">meaning not chosen yet</span>}</h2>
               <div className="row" style={{ gap: 8 }}>
                 {cur.roles.map(r => <span key={r} className="badge b-new">{r}</span>)}
                 {cur.groups.map(g => <span key={g} className="badge b-info">{g}</span>)}
-                {!editing && !cur.character_history && <button className="btn sm" type="button" onClick={() => setEditing(true)}>{cur.unidentified ? "Pick a meaning" : "Edit"}</button>}
+                {!editing && <button className="btn sm" type="button" onClick={() => setEditing(true)}>{cur.unidentified ? "Pick a meaning" : "Edit"}</button>}
               </div>
             </div>
             {editing && <EditForm card use={cur} onSaved={saved} onCancel={() => setEditing(false)} />}
-            {cur.unidentified && !cur.character_history
+            {cur.unidentified
               ? <p className="small">Anki has <span lang="zh-Hans" className="hz">{form}</span> without a reading or meaning. Name the meaning and it gets its own history.</p>
               : <div className="grid g3" style={{ gap: 14 }}>{SKILLS.map(([k, label]) => <SkillCard key={k} use={cur} name={k} label={label} />)}</div>}
             <p className="small muted">Each bar is the share of graded answers you got right in that skill. A partial answer counts half; one you needed help with doesn’t count as right.</p>
@@ -140,14 +137,14 @@ export function CharacterPage({ form, initialUse }: { form: string; initialUse?:
               {SKILLS.map(([name, label]) => <Link key={name} className="btn sm" href={`/translate?focus=${encodeURIComponent(cur.id)}&skill=${name}`}>{label}</Link>)}
             </div>
           </section>}
-          {!cur.character_history && <section className="card flat" style={{ padding: 20, gap: 10 }}>
+          <section className="card flat" style={{ padding: 20, gap: 10 }}>
             <h2 className="h3">Where this meaning comes from</h2>
             <ul className="list">
               {cur.anki_linked && <li><span className="badge b-new">Anki</span><span className="grow">{cur.anki_eligible ? "In your reviewed Anki cards" : "No longer in your reviewed Anki cards. Its history here is kept."}</span></li>}
               {cur.manual && <li><span className="badge b-new">You</span><span className="grow">Added by you</span></li>}
               {!cur.practisable && !cur.unidentified && <li><span className="badge b-warn">Not in practice</span><span className="grow">Practice doesn’t pick this meaning right now.</span></li>}
             </ul>
-          </section>}
+          </section>
         </>}
       </div>
       <aside className="rail">
