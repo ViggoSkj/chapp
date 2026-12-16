@@ -246,3 +246,9 @@ Web Vitals through the existing Next.js hook. Reports at /usage require the
 existing Chapp administrator permission and support JSON export. Tab sessions
 use a random sessionStorage identifier. The measurement schema carries counts
 and performance values independently of learning content.
+
+## Grammar writing (2026-12-16)
+
+The owner wants written grammar replies graded solely on use of the target
+construction. Show one pattern verdict and the corresponding writing score.
+Keep reading comprehension, sentence choice and translation grading separate.

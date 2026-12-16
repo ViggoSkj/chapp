@@ -60,4 +60,3 @@
 .metrics summary { cursor:pointer; width:fit-content; }
 .metrics dl { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem 1rem; margin:.65rem 0; }
 .metrics dd { text-align:right; color:var(--foreground); font-variant-numeric:tabular-nums; }
-.gradeSignals { display:flex; gap:.4rem; flex-wrap:wrap; margin:.5rem 0; }

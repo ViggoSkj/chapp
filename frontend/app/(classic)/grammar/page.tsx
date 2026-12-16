@@ -19,11 +19,11 @@ type Lesson = {
 };
 type RecognitionMode = "reading" | "sentence-choice" | "measure-word";
 type Mode = "reading" | "writing";
-type Grade = { meaning_correct: boolean; pattern_correct: boolean; feedback: string };
+type Grade = { pattern_correct: boolean; feedback: string };
 type Progress = {
   independent: number; days: number; learned: boolean;
   reading_attempts: number; reading_correct: number; choice_attempts: number; choice_correct: number;
-  writing_attempts: number; meaning_correct: number; pattern_correct: number;
+  writing_attempts: number; pattern_correct: number;
   hinted_replies: number; examples_viewed: number; review_due_at?: string; retained_at?: string; practice_focus?: string;
 };
 type Exercise = { id: string; lesson: Lesson };
@@ -197,8 +197,7 @@ function Course({ owner }: { owner: string }) {
           <dl>
             <dt>Read for meaning</dt><dd>{score(record.reading_correct, record.reading_attempts)}</dd>
             <dt>Choose the sentence</dt><dd>{score(record.choice_correct, record.choice_attempts)}</dd>
-            <dt>Writing meaning</dt><dd>{score(record.meaning_correct, record.writing_attempts)}</dd>
-            <dt>Writing grammar</dt><dd>{score(record.pattern_correct, record.writing_attempts)}</dd>
+            <dt>Pattern use in writing</dt><dd>{score(record.pattern_correct, record.writing_attempts)}</dd>
             <dt>Hinted replies</dt><dd>{record.hinted_replies ?? 0}</dd>
             <dt>Examples opened</dt><dd>{record.examples_viewed ?? 0}</dd>
             {record.review_due_at && <><dt>Review date</dt><dd>{new Date(record.review_due_at).toLocaleDateString()}</dd></>}
@@ -262,7 +261,7 @@ function Practice({ lesson, id, checked, again, next, loading, sentenceChoice, b
       const response = await api<{grade: Grade; progress: Progress}>("/grammar/check", { exercise_id: id, hinted: hint, answer: draft.trim() });
       const result = response.grade;
       if (!mounted.current) return;
-      if (typeof result?.meaning_correct !== "boolean" || typeof result.pattern_correct !== "boolean" || !result.feedback?.trim())
+      if (typeof result?.pattern_correct !== "boolean" || !result.feedback?.trim())
         throw new Error("Incomplete grade");
       setGrade(result);
       checked(response.progress);
@@ -303,6 +302,7 @@ function Practice({ lesson, id, checked, again, next, loading, sentenceChoice, b
         <div className={s.actions}>{sentenceChoice && <button className="button secondary" disabled={loading} onClick={again}>Another sentence choice</button>}<button className="button primary" disabled={loading} onClick={() => { setStage("writing"); setRevealed(false); }}>Try it in writing <Icon name="arrow" size={17} /></button></div></>}
     </> : <>
       <p className={s.prompt}>{lesson.situation}</p>
+      <p>Only your use of the target grammar counts. You can change the details.</p>
       <label className={s.editor}>Your Mandarin reply<textarea lang="zh" value={draft} maxLength={2000} readOnly={revealed || checking}
         onChange={event => setDraft(event.target.value)} rows={3} /></label>
       {hint && <p className={s.feedback}><GrammarRule text={lesson.hint} /></p>}
@@ -310,13 +310,10 @@ function Practice({ lesson, id, checked, again, next, loading, sentenceChoice, b
         <button className="button primary" disabled={checking} onClick={checkWriting}>
           {checking ? "Checking your reply…" : draft.trim() ? "Check my reply" : "Show me an example"} <Icon name="arrow" size={17} /></button></div>}
       {gradeError && <p role="alert" className={s.feedback}>{gradeError}</p>}
-      {revealed && <>{grade && <div className={s.feedback} role="status"><div className={s.verdict}><strong>{grade.meaning_correct && grade.pattern_correct ? "Correct" : "Needs practice"}</strong><span>AI feedback</span></div>
-        <div className={s.gradeSignals}>{[
-          { name: "Meaning", correct: grade.meaning_correct },
-          { name: "Grammar", correct: grade.pattern_correct },
-        ].map(signal => <span key={signal.name} className={s.badge} data-color={signal.correct ? "green" : "amber"}>
-          {signal.name} · {signal.correct ? "Correct" : "Needs practice"}
-        </span>)}</div>
+      {revealed && <>{grade && <div className={s.feedback} role="status"><div className={s.verdict}>
+        <strong className={s.badge} data-color={grade.pattern_correct ? "green" : "amber"}>
+          {grade.pattern_correct ? "Pattern used correctly" : "Pattern needs practice"}
+        </strong><span>AI feedback</span></div>
         <p>{grade.feedback}</p></div>}
         <div className={s.example}><h3>{blindMode ? lesson.title : "One way to say it"}</h3><p lang="zh"><ExploreText text={lesson.model} enabled /></p>
           <Pinyin text={lesson.pronunciation} /><div>{lesson.translation}</div></div>

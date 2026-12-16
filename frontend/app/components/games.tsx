@@ -90,8 +90,9 @@ function Round({game,exercise,busy,next,menu,save}:{game:string[];exercise:Exerc
     try {
       let ok:boolean,feedback:string;
       if(writing){
-        const {grade}=await api<{grade:{meaning_correct:boolean;pattern_correct:boolean;feedback:string}}>("/grammar/check",{exercise_id:exercise.id,answer:answer.trim(),hinted:id==="repair"||id==="rewrite"});
-        ok=grade.meaning_correct&&grade.pattern_correct;feedback=grade.feedback;
+        const {grade}=await api<{grade:{pattern_correct:boolean;feedback:string}}>("/grammar/check",{exercise_id:exercise.id,answer:answer.trim(),hinted:id==="repair"||id==="rewrite"});
+        if(typeof grade?.pattern_correct!=="boolean"||!grade.feedback?.trim()) throw new Error("Incomplete grade");
+        ok=grade.pattern_correct;feedback=grade.feedback;
       }else{
         ok=sequence?steps.every((v,i)=>sequence[i]===v):answer===l.choices[l.correct];
         feedback=(sequence?sequence.join(" → "):l.choices[l.correct])+" · "+l.explanation;
@@ -105,6 +106,7 @@ function Round({game,exercise,busy,next,menu,save}:{game:string[];exercise:Exerc
     {prediction&&!continued ? <><label>Your prediction<input value={guess} onChange={e=>setGuess(e.target.value)}/></label><button disabled={!guess.trim()} onClick={()=>{setContinued(true);play(true);}}>Hear the outcome</button></> :
     <>{(!listening&&!writing || listening&&result) && <div className={s.example}><p lang="zh"><ExploreText text={l.reading} enabled={!!result}/></p></div>}
     <p>{prompt}</p>{exercise.previous_answer&&<p>Your earlier reply: {exercise.previous_answer}</p>}
+    {writing && <p>Only your use of the target grammar counts.</p>}
     {writing?<textarea aria-label="Mandarin reply" maxLength={2000} disabled={!!result||checking} rows={3} value={answer} onChange={e=>setAnswer(e.target.value)}/>:
       <div className={s.actions}>{l.choices.map(option=><button className="button secondary" key={option} aria-pressed={sequence?steps.includes(option):answer===option} disabled={!!result||!!sequence&&steps.includes(option)||listening&&!heard} onClick={()=>sequence?setSteps([...steps,option]):setAnswer(option)}>{option}</button>)}</div>}
     {!writing && <p aria-live="polite">{sequence?steps.join(" → "):answer}</p>}
