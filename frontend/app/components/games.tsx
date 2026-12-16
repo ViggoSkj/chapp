@@ -103,13 +103,13 @@ function Round({game,exercise,busy,next,menu,save}:{game:string[];exercise:Exerc
   return <article className={s.card}><div className={s.trail}>{skill} · {l.title}</div><h2>{title}</h2>
     {listening && <button className="button secondary" onClick={()=>play(!prediction||continued)}>Play {prediction&&!continued?"opening":"message"}</button>}
     {prediction&&!continued ? <><label>Your prediction<input value={guess} onChange={e=>setGuess(e.target.value)}/></label><button disabled={!guess.trim()} onClick={()=>{setContinued(true);play(true);}}>Hear the outcome</button></> :
-    <>{(!listening&&!writing || listening&&result) && <p className={s.example} lang="zh"><ExploreText text={l.reading} enabled={!!result}/></p>}
+    <>{(!listening&&!writing || listening&&result) && <div className={s.example}><p lang="zh"><ExploreText text={l.reading} enabled={!!result}/></p></div>}
     <p>{prompt}</p>{exercise.previous_answer&&<p>Your earlier reply: {exercise.previous_answer}</p>}
     {writing?<textarea aria-label="Mandarin reply" maxLength={2000} disabled={!!result||checking} rows={3} value={answer} onChange={e=>setAnswer(e.target.value)}/>:
       <div className={s.actions}>{l.choices.map(option=><button className="button secondary" key={option} aria-pressed={sequence?steps.includes(option):answer===option} disabled={!!result||!!sequence&&steps.includes(option)||listening&&!heard} onClick={()=>sequence?setSteps([...steps,option]):setAnswer(option)}>{option}</button>)}</div>}
     {!writing && <p aria-live="polite">{sequence?steps.join(" → "):answer}</p>}
     {sequence&&!result&&<button onClick={()=>setSteps([])}>Reset order</button>}
     {!result&&<button className="button primary" disabled={checking||(sequence?steps.length!==sequence.length:!answer.trim())} onClick={check}>Check answer</button>}</>}
-    {result&&<><p role="status"><ExploreText text={result} enabled/></p>{writing&&<p className={s.example}><ExploreText text={l.model} enabled/></p>}<button className="button primary" disabled={busy} onClick={next}>Next round</button></>}
+    {result&&<><p role="status"><ExploreText text={result} enabled/></p>{writing&&<div className={s.example}><p lang="zh"><ExploreText text={l.model} enabled/></p></div>}<button className="button primary" disabled={busy} onClick={next}>Next round</button></>}
     <button className="button secondary" disabled={busy||checking} onClick={menu}>Game menu</button>{error&&<p role="alert">{error}</p>}{sound.error&&<p role="alert">{sound.error}</p>}</article>;
 }
