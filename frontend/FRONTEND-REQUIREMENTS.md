@@ -252,3 +252,10 @@ and performance values independently of learning content.
 The owner wants written grammar replies graded solely on use of the target
 construction. Show one pattern verdict and the corresponding writing score.
 Keep reading comprehension, sentence choice and translation grading separate.
+
+## Writing in your own words (2026-12-17)
+
+Mix real-life situations into regular Write practice. Give a listener and a
+communication goal. Keep the example reply hidden until the answer is saved.
+Label the message and naturalness scores separately and describe the example
+as one possible answer. Keep ordinary translations and the grammar verdict.

@@ -18,11 +18,11 @@ import type { ConceptSelection } from "./practice-focus";
 // practice queue, saved attempts, generation, submission, grading and audio.
 // Old pages (listening, concepts, sentences) and the Workbench pages render it
 // differently; the behaviour lives here once.
-export type Question = { id: string; mandarin: string; difficulty: string; answer_language?: string; listening?: ListeningOptions | null; target_cue?: string | null };
+export type Question = { id: string; mandarin: string; difficulty: string; answer_language?: string; situation?: boolean; listening?: ListeningOptions | null; target_cue?: string | null };
 export type Answer = { id: string; exercise_id: string; text: string; submitted_at: string; dont_know?: boolean };
-export type Grade = { correctness: number; feedback: string; suggested_translation: string; target_grade?: { verdict: "demonstrated" | "missed" | "unassessed"; quote?: string | null } };
+export type Grade = { correctness: number; naturalness?: number; feedback: string; suggested_translation: string; target_grade?: { verdict: "demonstrated" | "missed" | "unassessed"; quote?: string | null } };
 export type Run = { id: string; state: string; result?: Grade; error_code?: string };
-export type Review = { answer: Answer; question: { id: string; content: { mandarin: string; english: string; pinyin: string }; difficulty: string; answer_language?: string; listening?: ListeningOptions | null }; assessments: Run[] };
+export type Review = { answer: Answer; question: { id: string; content: { mandarin: string; english: string; pinyin: string }; difficulty: string; answer_language?: string; situation?: boolean; listening?: ListeningOptions | null }; assessments: Run[] };
 export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type PlanSlot = { kind: "reading" | "reverse" | "listening"; pattern_attempt_id?: string | null; review_number?: number | null };
 export type PatternReview = { attemptId: string; stage: number };
@@ -228,7 +228,7 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
           const saved = await api<Review>("/attempts/" + encodeURIComponent(attemptId));
           if (!active) return;
           setReview(saved); setAnswer(saved.answer.text);
-          setQuestion({ id: saved.question.id, mandarin: saved.question.answer_language?.startsWith("zh") ? saved.question.content.english : saved.question.content.mandarin, answer_language: saved.question.answer_language, difficulty: saved.question.difficulty, listening: saved.question.listening });
+          setQuestion({ id: saved.question.id, mandarin: saved.question.answer_language?.startsWith("zh") ? saved.question.content.english : saved.question.content.mandarin, answer_language: saved.question.answer_language, situation: saved.question.situation, difficulty: saved.question.difficulty, listening: saved.question.listening });
           if (saved.question.listening) { setLengthLevel(saved.question.listening.length_level); setCharacterDifficulty(saved.question.listening.character_difficulty); }
         } else if (exerciseId) {
           const saved = await api<Question>("/exercises/" + encodeURIComponent(exerciseId));
@@ -536,7 +536,7 @@ export function useSentencePractice({ practiceQueue = false, listeningPractice =
     try {
       const saved = await api<Review>(`/attempts/${id}`); setReview(saved); setAnswer(saved.answer.text);
       setShuffledPractice(false);
-      setQuestion({ id: saved.question.id, mandarin: saved.question.answer_language?.startsWith("zh") ? saved.question.content.english : saved.question.content.mandarin, answer_language: saved.question.answer_language, difficulty: saved.question.difficulty, listening: saved.question.listening });
+      setQuestion({ id: saved.question.id, mandarin: saved.question.answer_language?.startsWith("zh") ? saved.question.content.english : saved.question.content.mandarin, answer_language: saved.question.answer_language, situation: saved.question.situation, difficulty: saved.question.difficulty, listening: saved.question.listening });
           if (saved.question.listening) { setLengthLevel(saved.question.listening.length_level); setCharacterDifficulty(saved.question.listening.character_difficulty); }
       action("Opened a saved attempt"); remember("attempt", id); retryId.current = null;
     } catch (failure) { setError(message(failure)); }

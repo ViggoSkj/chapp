@@ -70,7 +70,7 @@ function TranslateHead({ p }: { p: SentencePractice }) {
   const kind = p.translateListening ? "listening" : p.reverse ? "reverse" : "reading";
   const dueReview = p.reviewItem || p.patternReview;
   return <PageHead eyebrow={dueReview ? "Review" : p.libraryFocus ? "Focused translation" : "Translate"}
-    title={kind === "listening" ? "Listen → English" : planLabels[kind]}>
+    title={p.question?.situation ? "Write in your own words" : kind === "listening" ? "Listen → English" : planLabels[kind]}>
     {!dueReview && <Seg label="Direction" options={[["reading", "中 → EN"], ["listening", "Listen → EN"], ["reverse", "EN → 中"]] as const} value={kind}
       onChange={value => { if (p.busy) return; p.setTranslateListening(value === "listening"); p.setReverse(value === "reverse"); p.resetGeneration(); }} />}
     {!p.patternReview && <Seg label="Difficulty" options={DIFFICULTIES} value={p.difficulty}
@@ -128,7 +128,7 @@ function EmptyTranslate({ p }: { p: SentencePractice }) {
   return <section className="card" style={{ padding: 28, gap: 16 }}>
     <span className="eyebrow">Ready when you are</span>
     <h2 className="h2">{p.translateListening ? "Listen to Mandarin and write what it means." :
-      p.reverse ? "Write an English sentence in Mandarin." : "Read a Mandarin sentence and say what it means."}</h2>
+      p.reverse ? "Translate a sentence or reply to a situation in Mandarin." : "Read a Mandarin sentence and say what it means."}</h2>
     <p>Sentences are built from the characters you’ve reviewed in Anki. Your answer, grade and XP are saved to your account.</p>
     <button className="btn blue" type="button" style={{ alignSelf: "flex-start" }} disabled={!!p.busy || !p.ready} onClick={() => void p.generate()}>{p.busy || "Generate a sentence"}</button>
   </section>;
@@ -146,7 +146,7 @@ function AudioControls({ p }: { p: SentencePractice }) {
 }
 
 function AnswerBox({ p, compact = false }: { p: SentencePractice; compact?: boolean }) {
-  const label = p.audioFirst ? "What did you hear? Write the meaning in English" : p.reverseQuestion ? "Your Mandarin" : "Your English translation";
+  const label = p.audioFirst ? "What did you hear? Write the meaning in English" : p.question?.situation ? "Your reply in Mandarin" : p.reverseQuestion ? "Your Mandarin" : "Your English translation";
   return <>
     <label className="field">{label}
       <textarea value={p.answer} disabled={!!p.busy || !!p.review} maxLength={8000} lang={p.reverseQuestion ? "zh-Hans" : "en"}
@@ -171,7 +171,13 @@ function Review({ p, onXp, next }: { p: SentencePractice; onXp: () => void; next
   const chips = p.audioFirst ? whyChips.listening : p.reverseQuestion ? whyChips.writing : whyChips.reading;
   const missed = review.answer.dont_know || p.canPracticePattern;
   return <>
-    {grade ? <div className="row" style={{ flexWrap: "nowrap", gap: 16 }}>
+    {grade && grade.naturalness != null ? <div className="stack" style={{ gap: 12 }}>
+      <div className="row">
+        <span className="badge b-info">Message · {Math.round(grade.correctness * 100)}%</span>
+        <span className="badge b-new">Naturalness · {Math.round(grade.naturalness * 100)}%</span>
+      </div>
+      <p>{grade.feedback}</p>
+    </div> : grade ? <div className="row" style={{ flexWrap: "nowrap", gap: 16 }}>
       <span className="score" style={{ width: 64, height: 64, fontSize: 22 }} aria-label={`Score ${Math.round(grade.correctness * 100)} of 100`}>{Math.round(grade.correctness * 100)}</span>
       <p><b style={{ color: "#1B1F3B" }}>{review.answer.dont_know ? "You chose “Don’t know”." : verdict(grade.correctness)}</b> {review.answer.dont_know ? "It counts as 0 and the sentence stays in your revisit queue." : grade.feedback}</p>
     </div> : <div className="toast" style={{ background: "#FFE3A1" }}>
@@ -185,9 +191,9 @@ function Review({ p, onXp, next }: { p: SentencePractice; onXp: () => void; next
     </p>}
     <div className="cmp">
       <div style={{ background: "#FFE3A1" }}><span className="lbl">You wrote</span><span style={{ fontWeight: 600 }} lang={p.reverseQuestion ? "zh-Hans" : "en"}>{review.answer.dont_know ? "Don’t know" : review.answer.text}</span></div>
-      <div style={{ background: "#C9F3E7" }}><span className="lbl">Reference</span>
+      <div style={{ background: "#C9F3E7" }}><span className="lbl">{p.question?.situation ? "One possible reply" : "Reference"}</span>
         {p.reverseQuestion ? <span style={{ fontWeight: 600 }} lang="zh-Hans" className="hz">{p.mandarinText}</span> : <span style={{ fontWeight: 600 }}>{review.question.content.english}</span>}
-        {grade?.suggested_translation && !review.answer.dont_know && <span className="small">Closest to yours: {grade.suggested_translation}</span>}
+        {grade?.suggested_translation && !review.answer.dont_know && (!p.question?.situation || grade.suggested_translation !== p.mandarinText) && <span className="small">{p.question?.situation ? "Another way to say it · " : "Closest to yours: "}{grade.suggested_translation}</span>}
       </div>
     </div>
     <AttemptXp attemptId={review.answer.id} gradeKey={`${run?.id}/${run?.state}`} onLoaded={onXp} />
@@ -220,7 +226,7 @@ function ExerciseCard({ p, headingRef, onXp }: { p: SentencePractice; headingRef
     <div className="row between">
       <div className="row">
         <h2 className="h3" ref={headingRef} tabIndex={-1}>{p.inPlan ? `Question ${p.slideIndex + 1}` : p.shuffledPractice ? "Saved question" : "Question"}</h2>
-        <span className="badge b-info">{slot ? planLabels[slot.kind] : kind}</span>
+        <span className="badge b-info">{q.situation ? "Write in your own words" : slot ? planLabels[slot.kind] : kind}</span>
         {slot?.pattern_attempt_id && <span className="badge b-warn">Pattern review</span>}
       </div>
       <span className="small muted">{q.listening ? listeningLengths[q.listening.length_level] : q.difficulty}</span>
@@ -245,17 +251,18 @@ function TranslateCard({ p, headingRef, onXp }: { p: SentencePractice; headingRe
   return <section className="card" style={{ padding: 0, gap: 0, overflow: "hidden" }} aria-busy={!!p.busy} aria-label="Current exercise">
     <div className="split">
       <div className="stack" style={{ padding: 26, gap: 14, background: "#DCE3FF" }}>
-        <h2 className="lbl" ref={headingRef} tabIndex={-1}>{p.reverseQuestion ? "English" : "Mandarin"}</h2>
+        <h2 className="lbl" ref={headingRef} tabIndex={-1}>{q.situation ? "The situation" : p.reverseQuestion ? "English" : "Mandarin"}</h2>
         {p.audioFirst && !p.review ? <AudioControls p={p} />
           : p.reverseQuestion ? <p className="prompt-en">{p.promptText}</p>
           : <ReadingLine key={q.id} text={p.promptText} revealed={!!p.review} activeIndex={p.spokenIndex} />}
+        {q.situation && !p.review && <p className="small">Write what you’d actually say. You’ll get feedback on your message and how natural it sounds.</p>}
         {q.target_cue && <p className="small">Translate using <b lang="zh-Hans">{q.target_cue}</b>.</p>}
         <span className="badge b-new" style={{ alignSelf: "flex-start" }}>{q.difficulty}</span>
       </div>
       <div className="stack" style={{ padding: 26, gap: 14 }}><AnswerBox p={p} compact /></div>
     </div>
     {p.review && <div className="stack" style={{ padding: 26, gap: 16, borderTop: "2px solid #1B1F3B" }}>
-      {p.reverseQuestion && <><span className="lbl">Reference · tap a character</span>
+      {p.reverseQuestion && <><span className="lbl">{q.situation ? "One possible reply" : "Reference"} · tap a character</span>
         <ReadingLine key={`${q.id}:ref`} text={p.mandarinText} revealed activeIndex={p.spokenIndex} /></>}
       <div className="row"><Pinyin text={p.review.question.content.pinyin} className="py" buttonClassName="btn sm" /><AudioControls p={p} /></div>
       <Review p={p} onXp={onXp} next={<NextButton p={p} />} />
